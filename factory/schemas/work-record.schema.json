@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Work record",
+  "description": "One file per agent run. agent is self-declared, see docs/factory/LIMITS.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent",
+    "requirement",
+    "summary",
+    "changed",
+    "assumptions",
+    "open_questions",
+    "impact",
+    "next_step"
+  ],
+  "properties": {
+    "agent": {
+      "enum": [
+        "requirements-engineer",
+        "mockup-designer",
+        "click-dummy-designer",
+        "software-architect",
+        "frontend-developer",
+        "backend-developer",
+        "security-specialist",
+        "ux-ui-specialist",
+        "accessibility-specialist",
+        "devops-engineer",
+        "documentation-writer",
+        "project-lead",
+        "human"
+      ]
+    },
+    "requirement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^REQ-[0-9]{3}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "impact": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent",
+          "reason",
+          "urgency"
+        ],
+        "properties": {
+          "agent": {
+            "enum": [
+              "requirements-engineer",
+              "mockup-designer",
+              "click-dummy-designer",
+              "software-architect",
+              "frontend-developer",
+              "backend-developer",
+              "security-specialist",
+              "ux-ui-specialist",
+              "accessibility-specialist",
+              "devops-engineer",
+              "documentation-writer",
+              "project-lead"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "urgency": {
+            "enum": [
+              "now",
+              "next",
+              "later"
+            ]
+          }
+        }
+      }
+    },
+    "no_impact_reason": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "next_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "proposal"
+      ],
+      "properties": {
+        "agent": {
+          "enum": [
+            "requirements-engineer",
+            "mockup-designer",
+            "click-dummy-designer",
+            "software-architect",
+            "frontend-developer",
+            "backend-developer",
+            "security-specialist",
+            "ux-ui-specialist",
+            "accessibility-specialist",
+            "devops-engineer",
+            "documentation-writer",
+            "project-lead",
+            "human"
+          ]
+        },
+        "proposal": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "pull_request": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "origin": {
+      "const": "setup-example"
+    },
+    "usage": {
+      "description": "Only values that the tool reports. Never estimate.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "duration_minutes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "impact": {
+        "maxItems": 0
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "no_impact_reason"
+    ]
+  }
+}

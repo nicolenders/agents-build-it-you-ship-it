@@ -8,4 +8,4 @@
 | `user/en/`, `user/de/` | How to use the product, in English and German | Phase 7 |
 | `releases/` | Release notes per version, in English and German | Phase 6 |
 | `integrations/` | Guides for Jira and Azure DevOps | Phase 7 |
-| `factory/` | Setup, gates, limits and the demo runbook | Phases 2, 3 and 8 |
+| [`factory/`](factory/GATES.md) | Setup, gates and limits. The demo runbook follows. | Available, runbook in phase 8 |

@@ -1,0 +1,54 @@
+# Builds and tests the code of a pull request. This workflow runs untrusted code, so it
+# has read access only and uses no secrets.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned tools
+        run: |
+          pipx install "uv==0.14.0"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r factory/requirements-dev.txt
+      - name: Test the factory scripts
+        run: .venv/bin/python -m pytest -c factory/pytest.ini
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for secrets in all commits
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" \
+            zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --no-banner /repo
+      - name: Look for vulnerable Python packages
+        run: |
+          pipx install "uv==0.14.0"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r factory/requirements-dev.txt
+          .venv/bin/pip-audit --disable-pip -r factory/requirements-dev.txt

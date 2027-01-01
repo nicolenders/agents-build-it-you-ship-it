@@ -1,0 +1,5 @@
+# Used by the gates. Change a version here, then run the commands in factory/README.md.
+gherkin-official==43.1.2
+jsonschema==4.26.0
+pypng==0.20220715.0
+pyyaml==6.0.5

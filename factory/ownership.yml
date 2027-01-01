@@ -1,0 +1,53 @@
+# Which agent may change which paths. Checked by the gate "ownership".
+# Patterns are relative to the repository root. ** matches any number of folders.
+# People (agent: human) are not limited here. All other gates apply to them too.
+
+# Every agent may regenerate this file. The gate "spec status" checks its content.
+shared:
+  - spec/STATUS.md
+
+agents:
+  requirements-engineer:
+    - spec/requirements/*/requirement.md
+    - spec/requirements/*/acceptance.feature
+    - spec/glossary.md
+  mockup-designer:
+    - spec/requirements/*/mockups/**
+  click-dummy-designer:
+    - spec/requirements/*/click-dummy/**
+  software-architect:
+    - docs/adr/**
+    - spec/constraints.md
+  frontend-developer:
+    - src/web/**
+    - src/e2e/**
+  backend-developer:
+    - src/api/**
+    - factory/scripts/**
+  security-specialist:
+    - spec/requirements/*/reviews/security.md
+  ux-ui-specialist:
+    - spec/requirements/*/reviews/ux.md
+  accessibility-specialist:
+    - spec/requirements/*/reviews/accessibility.md
+  devops-engineer:
+    - infra/**
+    - .github/workflows/**
+    - "**/Dockerfile"
+    - "**/.dockerignore"
+    - compose.yaml
+  documentation-writer:
+    - docs/admin/**
+    - docs/developer/**
+    - docs/user/**
+    - docs/releases/**
+    - CHANGELOG.md
+  project-lead:
+    - reports/status/**
+    - project/**
+
+# These agents may change existing files that match, but only to remove the tag
+# @pending. The gate "protected tests" checks that nothing else changed.
+pending_tag_only:
+  frontend-developer:
+    - spec/requirements/*/acceptance.feature

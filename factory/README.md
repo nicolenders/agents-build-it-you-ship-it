@@ -4,19 +4,42 @@ The machinery behind the agents. It is separate from the product in `src/`.
 
 | Path | Content | State |
 |---|---|---|
-| `scripts/` | Python scripts with their tests | Contrast check available, others planned for phase 2 |
-| `ownership.yml` | Which agent may change which paths | Planned for phase 2 |
-| `impact-matrix.yml` | Which change affects which agents | Planned for phase 2 |
-| `schemas/` | JSON schemas, for example for work records | Planned for phase 2 |
-| `records/` | Work records without a requirement | Planned for phase 2 |
-| `known-findings.yml` | Documented exceptions, each with a finding ID | Planned for phase 2 |
+| `scripts/` | The gates, the status generator and the pull request report, with their tests | Available |
+| `ownership.yml` | Which agent may change which paths | Available |
+| `impact-matrix.yml` | Which change affects which agents | Available |
+| `limits.yml` | When the work limit warns | Available |
+| `schemas/` | JSON schemas for work records, requirements, ADRs and known findings | Available |
+| `records/` | Work records without a requirement | Available |
+| `known-findings.yml` | Documented exceptions, each with a finding ID | Available, empty |
+| `setup/` | Ruleset for `main` and a script to create it | Available, run by hand |
 | `evals/` | Example tasks that test the agents | Planned for phase 3 |
 
-## Run the tests
+## Install
+
+You need Python 3.13 and Git.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r factory/requirements-dev.txt
-pytest -c factory/pytest.ini
+pip install --require-hashes -r factory/requirements-dev.txt
+```
+
+## Run
+
+```bash
+python factory/scripts/gates.py all       # all gates, on your last commit
+python factory/scripts/status.py          # regenerate spec/STATUS.md
+pytest -c factory/pytest.ini              # test the scripts
+```
+
+[`GATES.md`](../docs/factory/GATES.md) explains each gate.
+
+## Change a Python package
+
+Change the version in `requirements.in` or `requirements-dev.in`, then update both lock files with [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd factory
+uv pip compile --universal --python-version 3.13 --generate-hashes requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.13 --generate-hashes requirements-dev.in -o requirements-dev.txt
 ```
