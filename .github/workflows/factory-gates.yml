@@ -1,0 +1,101 @@
+# The gates that protect the rules of the factory.
+#
+# This workflow uses pull_request_target on purpose: the workflow, the scripts and the
+# policy all come from main, so a pull request cannot loosen the rule it is measured
+# against. The pull request is fetched as Git objects and read as data. It is never
+# checked out and none of its code runs here. Keep it that way.
+name: Factory gates
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: factory-gates-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.14.0"
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  gate:
+    name: gate / ${{ matrix.gate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        gate:
+          - work-record
+          - ownership
+          - protected-tests
+          - traceability
+          - spec-status
+          - mockup
+          - languages
+          - accessibility
+    steps:
+      - name: Check out main, not the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
+      - name: Install the pinned tools
+        run: |
+          pipx install "uv==${UV_VERSION}"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r factory/requirements.txt
+      - name: Fetch the pull request as data
+        run: factory/scripts/fetch_pr.sh
+      - name: Run the gate
+        env:
+          GATE: ${{ matrix.gate }}
+        run: .venv/bin/python factory/scripts/gates.py "$GATE" --base "$BASE_REV" --head "$HEAD_REV"
+
+  report:
+    name: impact report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out main, not the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned tools
+        run: |
+          pipx install "uv==${UV_VERSION}"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r factory/requirements.txt
+      - name: Fetch the pull request as data
+        run: factory/scripts/fetch_pr.sh
+      - name: Write the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # An agent pull request is one that adds a work record of an agent.
+          open=0
+          for number in $(gh api "repos/$REPO/pulls?state=open&per_page=30" --jq '.[].number'); do
+            if gh api "repos/$REPO/pulls/$number/files?per_page=100" \
+              --jq '.[] | select(.status == "added") | .filename' |
+              grep -P '/records/\d{3}-(?!human\.yml$)[a-z-]+\.yml$' > /dev/null; then
+              open=$((open + 1))
+            fi
+          done
+          .venv/bin/python factory/scripts/pr_report.py \
+            --base "$BASE_REV" --head "$HEAD_REV" --open-agent-prs "$open" > report.md
+          id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --jq \
+            '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- factory-report -->")))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@report.md --silent
+          else
+            gh api "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@report.md --silent
+          fi

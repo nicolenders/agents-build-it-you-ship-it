@@ -1,0 +1,3 @@
+# Documented exceptions from the accessibility gate. Only click dummies may have them.
+# Each entry: id, path, rule, reason
+findings: []

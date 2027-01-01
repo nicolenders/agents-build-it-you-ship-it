@@ -1,0 +1,9 @@
+# A code owner has to approve changes to the rules of the factory.
+# GitHub does not count the approval of the person who opened the pull request, or who
+# asked the Copilot cloud agent for it. Add your second reviewer to every line.
+/.github/       @nicolenders
+/factory/       @nicolenders
+/brand/         @nicolenders
+/AGENTS.md      @nicolenders
+/docs/adr/      @nicolenders
+/spec/          @nicolenders

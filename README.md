@@ -5,7 +5,7 @@ This repository is a small software factory. Twelve GitHub Copilot agents each d
 > **An instruction is a request, a gate is a decision.**
 > "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
 
-**Current state: phase 1 of 8.** The structure, the shared rules and the brand tokens exist. The agents, the gates and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
+**Current state: phase 2 of 8.** The structure, the shared rules, the brand tokens and the gates exist. The agents and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
 
 ## What is a software factory?
 
@@ -45,7 +45,7 @@ Merging is the approval. What is on `main` is approved, and what is not on `main
 | Agents | Twelve job descriptions as text files, reviewed like code | `.github/agents/` (phase 3) |
 | Shared rules | Way of working, definition of ready and done, folder ownership | [`AGENTS.md`](AGENTS.md) |
 | Skills | Knowledge that several agents need, such as how to write a requirement | `.github/skills/` (phase 3) |
-| Gates | Checks that block a merge when a rule is broken | `.github/workflows/`, [`factory/`](factory/README.md) (phase 2) |
+| Gates | Checks that block a merge when a rule is broken | [`docs/factory/GATES.md`](docs/factory/GATES.md), [`factory/`](factory/README.md) |
 | Specification | Requirements, acceptance criteria and user tests | [`spec/`](spec/README.md) |
 | Brand | Colours, type and shape as data, with tested contrast | [`brand/`](brand/README.md) |
 | Product | The application that the factory builds | [`src/`](src/README.md) (phase 5) |
@@ -81,6 +81,8 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 - **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
 - **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
 
+- **Take the gates.** They are small Python functions with a good and a bad test case each. They check who may change which folder, protect approved user tests and link code to requirements. [`GATES.md`](docs/factory/GATES.md) explains each one, and [`LIMITS.md`](docs/factory/LIMITS.md) says what they cannot do.
+
 **When the factory is complete**
 
 - **Send a wish down the line.** Write one sentence, and get a requirement with acceptance criteria and a user test before any code exists.
@@ -92,7 +94,7 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 
 ## Quick start
 
-There is no application to start yet. What runs today is the contrast check for the brand colours. You need Git and Python 3.13.
+There is no application to start yet. What runs today are the gates and the contrast check for the brand colours. The contrast check needs no installation. You need Git and Python 3.13.
 
 ```bash
 git clone https://github.com/nicolenders/agents-build-it-you-ship-it.git
@@ -100,7 +102,7 @@ cd agents-build-it-you-ship-it
 python factory/scripts/contrast.py
 ```
 
-The output lists every colour pair with its contrast. To see the check fail, set `action.background` in [`brand/tokens.json`](brand/tokens.json) to `violet.500` and run it again. [`factory/README.md`](factory/README.md) explains how to run the tests.
+The output lists every colour pair with its contrast. To see the check fail, set `action.background` in [`brand/tokens.json`](brand/tokens.json) to `violet.500` and run it again. [`factory/README.md`](factory/README.md) explains how to run the gates and all tests.
 
 ## Roadmap
 
@@ -108,8 +110,8 @@ Each phase is one pull request, approved by a person.
 
 | Phase | Result | State |
 |---|---|---|
-| 1 | Structure, shared rules, brand tokens, licence | this version |
-| 2 | Schemas, ownership, impact matrix and gates with their own tests | planned |
+| 1 | Structure, shared rules, brand tokens, licence | done |
+| 2 | Schemas, ownership, impact matrix and gates with their own tests | this version |
 | 3 | Twelve agents, skills and handovers | planned |
 | 4 | Requirements, user tests, architecture decisions, mockup and click dummy | planned |
 | 5 | The product with API, database and web frontend, started with one command | planned |

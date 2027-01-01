@@ -1,6 +1,6 @@
 # Rules for all agents
 
-**An instruction is a request, a gate is a decision.** This file contains instructions. Rules that matter are also enforced by checks or platform settings. The checks are planned for phase 2, so until then this file is text that a reviewer has to hold you to.
+**An instruction is a request, a gate is a decision.** This file contains instructions. Rules that matter are also enforced by checks or platform settings. [GATES.md](docs/factory/GATES.md) lists the checks, and [LIMITS.md](docs/factory/LIMITS.md) says what is not enforced. Run `python factory/scripts/gates.py all` on your last commit before you open a pull request.
 
 ## Way of working
 
@@ -56,7 +56,7 @@ A requirement is ready to build when it is on `main` and has:
 | `documentation-writer` | `docs/admin`, `docs/developer`, `docs/user`, `docs/releases`, `CHANGELOG.md` |
 | `project-lead` | `reports/status/**`, `project/**` |
 
-Every agent may add its own work record. Everything not listed here, including this file and `brand/`, is changed by people.
+Every agent adds one work record per run: `records/<nnn>-<agent>.yml` in the folder of the requirement, or in `factory/` if there is none. Every agent may also regenerate `spec/STATUS.md` with `python factory/scripts/status.py`. Everything not listed here, including this file and `brand/`, is changed by people.
 
 ## Tests
 

@@ -1,0 +1,9 @@
+# The work limit only warns. It never blocks.
+max_open_agent_pull_requests: 3
+max_changed_lines: 400
+generated:
+  - "**/requirements*.txt"
+  - "**/package-lock.json"
+  - "**/packages.lock.json"
+  - spec/STATUS.md
+  - reports/status/**
