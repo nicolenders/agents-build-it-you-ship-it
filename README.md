@@ -1,1 +1,141 @@
-# agents-build-it-you-ship-it
+# Agents Build It. You Ship It.
+
+This repository is a small software factory. Twelve GitHub Copilot agents each do one job, from the first wish to the release notes. They work on a real product: a web application called AI Transformation Tracker. Every agent ends its work with a pull request, and a person decides whether it goes on. The repository is the example for the conference talk "Agents Build It. You Ship It."
+
+> **An instruction is a request, a gate is a decision.**
+> "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
+
+**Current state: phase 1 of 8.** The structure, the shared rules and the brand tokens exist. The agents, the gates and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
+
+## What is a software factory?
+
+In a workshop, one person works with one clever tool. That is fine for small things, but later nobody can say how the result was made.
+
+A factory has stations, handovers, checks and a record. One small feature goes down the line, then the next one. The agents do not get smarter that way. They get one direction: the same specification, the same rules and the same way out.
+
+```mermaid
+flowchart LR
+    W([Wish]) --> R[Requirements<br/>and user tests]
+    R --> D[Mockup and<br/>click dummy]
+    D --> A[Architecture<br/>decision]
+    A --> B[Code<br/>and tests]
+    B --> S[Security, UX and<br/>accessibility review]
+    S --> L[Delivery and<br/>documentation]
+    L --> V([Release])
+```
+
+Between all stations, the line stops:
+
+```mermaid
+flowchart LR
+    Agent[Agent works<br/>in a branch] --> PR[Pull request]
+    PR --> Checks{Checks<br/>pass?}
+    Checks -- no --> Agent
+    Checks -- yes --> Person{Person<br/>decides}
+    Person -- sends it back --> Agent
+    Person -- merges --> Next[Person starts<br/>the next agent]
+```
+
+Merging is the approval. What is on `main` is approved, and what is not on `main` does not exist for the next agent. No agent starts another agent.
+
+## What is it made of?
+
+| Part | What it does | Where |
+|---|---|---|
+| Agents | Twelve job descriptions as text files, reviewed like code | `.github/agents/` (phase 3) |
+| Shared rules | Way of working, definition of ready and done, folder ownership | [`AGENTS.md`](AGENTS.md) |
+| Skills | Knowledge that several agents need, such as how to write a requirement | `.github/skills/` (phase 3) |
+| Gates | Checks that block a merge when a rule is broken | `.github/workflows/`, [`factory/`](factory/README.md) (phase 2) |
+| Specification | Requirements, acceptance criteria and user tests | [`spec/`](spec/README.md) |
+| Brand | Colours, type and shape as data, with tested contrast | [`brand/`](brand/README.md) |
+| Product | The application that the factory builds | [`src/`](src/README.md) (phase 5) |
+| Infrastructure | Bicep for Microsoft Azure | [`infra/`](infra/README.md) (phase 6) |
+
+### The twelve agents
+
+| Station | Agent | Job |
+|---|---|---|
+| Requirements | `requirements-engineer` | Turns a wish into a testable requirement |
+| Design | `mockup-designer` | Draws greyscale mockups, so that people talk about the idea |
+| Design | `click-dummy-designer` | Builds clickable HTML in brand colours, so that people talk about the feel |
+| Architecture | `software-architect` | Asks questions, shows options and records the decision |
+| Build | `frontend-developer` | Writes React and TypeScript, with tests |
+| Build | `backend-developer` | Writes C#, Python and PostgreSQL, with tests |
+| Review | `security-specialist` | Asks: who can read this? |
+| Review | `ux-ui-specialist` | Asks: do I know what to do? |
+| Review | `accessibility-specialist` | Asks: can everybody use it? |
+| Delivery | `devops-engineer` | Writes pipelines and infrastructure as code |
+| Delivery | `documentation-writer` | Writes for admins, developers and users, plus the release notes |
+| Overview | `project-lead` | Builds a status report when a person asks for one |
+
+The agent files arrive in phase 3. Their jobs and folders are already fixed in [`AGENTS.md`](AGENTS.md#folder-ownership).
+
+### The product
+
+The AI Transformation Tracker answers four questions about an internal AI project: what are we doing, how far are we, what did it bring, and who is responsible? It will run in English and German. All people and figures in it are invented.
+
+## What can you do with it?
+
+**Today**
+
+- **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
+- **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
+
+**When the factory is complete**
+
+- **Send a wish down the line.** Write one sentence, and get a requirement with acceptance criteria and a user test before any code exists.
+- **Try to cheat.** Let a developer agent change an approved user test, and watch the merge get blocked.
+- **Ask a line of code why it exists.** Follow `REQ-007` from the wish through the decision, the pull request and the test to the release note, and back.
+- **See who else is affected.** Add one field, and read which other agents should look at the change and why.
+- **Get a status report without a meeting.** The project lead agent reads the repository and builds pages for your slides. Missing data is shown as "no data".
+- **Swap the product.** Keep the agents and gates, replace `spec/`, `brand/` and `src/`, and build something else.
+
+## Quick start
+
+There is no application to start yet. What runs today is the contrast check for the brand colours. You need Git and Python 3.13.
+
+```bash
+git clone https://github.com/nicolenders/agents-build-it-you-ship-it.git
+cd agents-build-it-you-ship-it
+python factory/scripts/contrast.py
+```
+
+The output lists every colour pair with its contrast. To see the check fail, set `action.background` in [`brand/tokens.json`](brand/tokens.json) to `violet.500` and run it again. [`factory/README.md`](factory/README.md) explains how to run the tests.
+
+## Roadmap
+
+Each phase is one pull request, approved by a person.
+
+| Phase | Result | State |
+|---|---|---|
+| 1 | Structure, shared rules, brand tokens, licence | this version |
+| 2 | Schemas, ownership, impact matrix and gates with their own tests | planned |
+| 3 | Twelve agents, skills and handovers | planned |
+| 4 | Requirements, user tests, architecture decisions, mockup and click dummy | planned |
+| 5 | The product with API, database and web frontend, started with one command | planned |
+| 6 | Infrastructure, pipelines and release workflow | planned |
+| 7 | Status report, documentation, guides for Jira and Azure DevOps | planned |
+| 8 | Dress rehearsal of the complete demo | planned |
+
+## Technology
+
+| Area | Choice |
+|---|---|
+| Agents | GitHub Copilot custom agents, in VS Code and on github.com |
+| Frontend | React, TypeScript, Vite |
+| Backend | C# on .NET 10 (LTS), ASP.NET Core minimal APIs, EF Core |
+| Database | PostgreSQL |
+| Factory scripts | Python 3.13, tested with pytest 9.2.0 |
+| Cloud target | Microsoft Azure, described in Bicep |
+
+Versions are pinned when a component arrives, and this table is updated with them.
+
+## Good to know
+
+- You do not need twelve agents. Start with one feature, one agent file and one real gate.
+- The pattern is not tied to one vendor. Agents as files, branches, pull requests and checks also work with other tools.
+- Agents review, but they do not replace a penetration test, a test with real users or your own judgement.
+
+## Licence
+
+[MIT](LICENSE)
