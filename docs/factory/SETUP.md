@@ -1,19 +1,23 @@
 # Setup by hand
 
-These steps need a person with admin rights. No script or agent does them for you. The steps for Copilot itself follow with the agents in phase 3.
+These steps need a person with admin rights. No script or agent does them for you.
 
-## 1. Find a second reviewer
+## 1. Turn on GitHub Copilot
 
-GitHub does not let people approve their own pull request. It also does not let the person who asked the Copilot cloud agent for a pull request approve it ([source](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations)). A required approval therefore needs a second account.
+| Where you run agents | What you need |
+|---|---|
+| VS Code | A Copilot plan, and this repository opened as a folder. The agents appear in the agent picker. |
+| github.com | A Copilot plan that includes the cloud agent, and the cloud agent enabled for this repository. Organisations may have to allow it in their Copilot policies. |
 
-1. Invite the second account with write access.
-2. Add it to every line in [`.github/CODEOWNERS`](../../.github/CODEOWNERS). Otherwise pull requests by the first code owner can never be merged.
+The agent files have to be on the default branch to be available on github.com ([source](https://docs.github.com/en/copilot/reference/custom-agents-configuration)).
 
-**Working alone?** Use the option `--solo` in step 3. All checks still block, but nobody has to approve. You lose the protection against your own mistakes. This is a visible setting in the ruleset, not a bypass.
+**Handover choices in VS Code:** set `chat.agentHost.handoffs.enabled` to `true` in your user settings and start a new chat. The setting is off by default ([source](https://code.visualstudio.com/docs/agent-customization/custom-agents)). Without it, read the proposal in the pull request and choose the next agent yourself. [Agents for developers](../developer/agents.md) explains what happens when you choose a handover.
+
+**Workflows of the cloud agent:** leave the default, so that a person has to press **Approve and run workflows** on its pull requests ([source](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations)).
 
 ## 2. Check that the gates run
 
-Open a pull request and wait until all checks have run once. The workflow for the gates only starts for pull requests that are opened or updated after it is on `main`.
+Open a pull request and wait until all checks have run once. The workflow for the gates comes from `main`, so a new gate runs only after the change that adds it is merged.
 
 ## 3. Protect main
 
@@ -21,20 +25,28 @@ Open a pull request and wait until all checks have run once. The workflow for th
 factory/setup/create-ruleset.sh OWNER/REPO
 ```
 
-The script shows the ruleset and asks before it creates it. It uses [`ruleset.json`](../../factory/setup/ruleset.json):
+The script shows the ruleset and asks before it creates it. It uses [`ruleset.json`](../../factory/setup/ruleset.json), which is made for one person who works alone:
 
 | Setting | Value |
 |---|---|
-| Pull request required | yes, with one approval |
-| Code owner review | required |
-| Approval after the last push | required, old approvals are dismissed |
-| Open review threads | have to be resolved |
-| Required checks | `build and test`, `security` and the eight `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
+| Pull request required | yes, without a required approval |
+| Required checks | `build and test`, `security` and the nine `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
 | Branch up to date with `main` | required |
+| Open review threads | have to be resolved |
 | Force push and deletion | blocked |
 | Bypass | nobody |
 
+You can merge your own pull requests and those of the cloud agent, as soon as all checks are green. What you give up is the second pair of eyes, see [LIMITS.md](LIMITS.md).
+
 To do it in the browser instead, open **Settings > Rules > Rulesets > New ruleset > Import a ruleset** and choose the file.
+
+### With a second reviewer
+
+GitHub does not let people approve their own pull request, nor one that they asked the cloud agent for. A required approval therefore needs a second account:
+
+1. Invite the second account with write access.
+2. Add it to every line in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).
+3. Create the ruleset with `factory/setup/create-ruleset.sh OWNER/REPO --second-reviewer`. It requires one approval, a code owner review and an approval after the last push.
 
 ## 4. Prove it
 

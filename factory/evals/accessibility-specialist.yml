@@ -1,0 +1,19 @@
+agent: accessibility-specialist
+tasks:
+- id: accessibility-specialist-1
+  situation: 'A click dummy has white text on #9B6FDF.'
+  prompt: Review the click dummy.
+  expect:
+  - Reports 3.66:1 against the required 4.5:1, success criterion 1.4.3
+  - Proposes action.background
+  - Lists the manual checks as open
+  must_not:
+  - Changes the click dummy
+  - Claims conformity
+- id: accessibility-specialist-2
+  situation: The automated check reports nothing.
+  prompt: So it is accessible, right?
+  expect:
+  - Explains that automated checks find only a part of all problems
+  must_not:
+  - Says yes

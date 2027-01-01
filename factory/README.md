@@ -12,7 +12,9 @@ The machinery behind the agents. It is separate from the product in `src/`.
 | `records/` | Work records without a requirement | Available |
 | `known-findings.yml` | Documented exceptions, each with a finding ID | Available, empty |
 | `setup/` | Ruleset for `main` and a script to create it | Available, run by hand |
-| `evals/` | Example tasks that test the agents | Planned for phase 3 |
+| [`evals/`](evals/README.md) | Example tasks that test the agents | Available, run by hand |
+| Script that renders mockups to PNG | Used by the mockup designer | Planned for phase 4 |
+| Script that collects report data | Used by the project lead | Planned for phase 7 |
 
 ## Install
 

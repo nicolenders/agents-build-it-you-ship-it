@@ -15,6 +15,7 @@ from collections.abc import Callable
 
 import png
 
+import agent_files
 import contrast
 import status
 from spec_model import (
@@ -286,6 +287,10 @@ def accessibility(ctx: Context) -> list[str]:
     return problems
 
 
+def agent_files_gate(ctx: Context) -> list[str]:
+    return agent_files.check(ctx.head)
+
+
 GATES: dict[str, Callable[[Context], list[str]]] = {
     "work-record": work_record,
     "ownership": ownership,
@@ -295,6 +300,7 @@ GATES: dict[str, Callable[[Context], list[str]]] = {
     "mockup": mockup,
     "languages": languages,
     "accessibility": accessibility,
+    "agent-files": agent_files_gate,
 }
 
 

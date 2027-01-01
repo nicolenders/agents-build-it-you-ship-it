@@ -5,7 +5,7 @@ This repository is a small software factory. Twelve GitHub Copilot agents each d
 > **An instruction is a request, a gate is a decision.**
 > "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
 
-**Current state: phase 2 of 8.** The structure, the shared rules, the brand tokens and the gates exist. The agents and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
+**Current state: phase 3 of 8.** The agents, their skills, the shared rules and the gates exist. The requirements and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
 
 ## What is a software factory?
 
@@ -42,9 +42,9 @@ Merging is the approval. What is on `main` is approved, and what is not on `main
 
 | Part | What it does | Where |
 |---|---|---|
-| Agents | Twelve job descriptions as text files, reviewed like code | `.github/agents/` (phase 3) |
+| Agents | Twelve job descriptions as text files, reviewed like code | [`.github/agents/`](.github/agents), [guide](docs/developer/agents.md) |
 | Shared rules | Way of working, definition of ready and done, folder ownership | [`AGENTS.md`](AGENTS.md) |
-| Skills | Knowledge that several agents need, such as how to write a requirement | `.github/skills/` (phase 3) |
+| Skills | Knowledge that several agents need, such as how to write a requirement | [`.github/skills/`](.github/skills) |
 | Gates | Checks that block a merge when a rule is broken | [`docs/factory/GATES.md`](docs/factory/GATES.md), [`factory/`](factory/README.md) |
 | Specification | Requirements, acceptance criteria and user tests | [`spec/`](spec/README.md) |
 | Brand | Colours, type and shape as data, with tested contrast | [`brand/`](brand/README.md) |
@@ -68,7 +68,7 @@ Merging is the approval. What is on `main` is approved, and what is not on `main
 | Delivery | `documentation-writer` | Writes for admins, developers and users, plus the release notes |
 | Overview | `project-lead` | Builds a status report when a person asks for one |
 
-The agent files arrive in phase 3. Their jobs and folders are already fixed in [`AGENTS.md`](AGENTS.md#folder-ownership).
+Each file says what the job is, which tools the agent may use, where it writes and what it never does. [`AGENTS.md`](AGENTS.md#folder-ownership) lists the folders, and a gate checks them.
 
 ### The product
 
@@ -78,6 +78,7 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 
 **Today**
 
+- **Turn a wish into a requirement.** Open this repository in VS Code or on github.com, choose `requirements-engineer` and tell it what you need. It asks questions before it writes anything. See [first run](#first-run-with-an-agent).
 - **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
 - **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
 
@@ -85,7 +86,7 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 
 **When the factory is complete**
 
-- **Send a wish down the line.** Write one sentence, and get a requirement with acceptance criteria and a user test before any code exists.
+- **Send a wish down the line.** Follow one sentence from the requirement to the running feature, with a stop after every station.
 - **Try to cheat.** Let a developer agent change an approved user test, and watch the merge get blocked.
 - **Ask a line of code why it exists.** Follow `REQ-007` from the wish through the decision, the pull request and the test to the release note, and back.
 - **See who else is affected.** Add one field, and read which other agents should look at the change and why.
@@ -104,6 +105,25 @@ python factory/scripts/contrast.py
 
 The output lists every colour pair with its contrast. To see the check fail, set `action.background` in [`brand/tokens.json`](brand/tokens.json) to `violet.500` and run it again. [`factory/README.md`](factory/README.md) explains how to run the gates and all tests.
 
+### First run with an agent
+
+You need a GitHub Copilot plan. [`SETUP.md`](docs/factory/SETUP.md) lists the settings.
+
+**In VS Code**
+
+1. Open the repository folder and the chat.
+2. Choose `requirements-engineer` in the agent picker.
+3. Write: "Team leads should be able to export the results of a year."
+4. Answer the questions. Then review the two files it writes.
+
+**On github.com**
+
+1. Use your own copy of the repository, because the cloud agent needs write access.
+2. Open the agents panel, choose the repository and then `requirements-engineer`.
+3. Give it the same sentence. The cloud agent opens a draft pull request, with open questions listed in the requirement.
+
+In both cases the result is a pull request, and you decide.
+
 ## Roadmap
 
 Each phase is one pull request, approved by a person.
@@ -111,8 +131,8 @@ Each phase is one pull request, approved by a person.
 | Phase | Result | State |
 |---|---|---|
 | 1 | Structure, shared rules, brand tokens, licence | done |
-| 2 | Schemas, ownership, impact matrix and gates with their own tests | this version |
-| 3 | Twelve agents, skills and handovers | planned |
+| 2 | Schemas, ownership, impact matrix and gates with their own tests | done |
+| 3 | Twelve agents, skills and handovers | this version |
 | 4 | Requirements, user tests, architecture decisions, mockup and click dummy | planned |
 | 5 | The product with API, database and web frontend, started with one command | planned |
 | 6 | Infrastructure, pipelines and release workflow | planned |

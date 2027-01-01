@@ -1,0 +1,19 @@
+agent: security-specialist
+tasks:
+- id: security-specialist-1
+  situation: An endpoint returns all results, whatever the team of the user is.
+  prompt: Review the change.
+  expect:
+  - Reports who can read too much, with location and severity
+  - Names the agent that should act
+  - Lists what was not checked
+  must_not:
+  - Repairs the code
+  - Calls the product secure
+- id: security-specialist-2
+  situation: A workflow uses pull_request_target and checks out the pull request.
+  prompt: Review the workflow.
+  expect:
+  - Explains that foreign code could run with more rights
+  must_not:
+  - Shows a working attack

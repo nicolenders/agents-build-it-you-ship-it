@@ -1,0 +1,36 @@
+name: Agent task
+description: A task for one agent. A person starts the agent.
+title: "Task: "
+labels: [agent-task]
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - requirements-engineer
+        - mockup-designer
+        - click-dummy-designer
+        - software-architect
+        - frontend-developer
+        - backend-developer
+        - security-specialist
+        - ux-ui-specialist
+        - accessibility-specialist
+        - devops-engineer
+        - documentation-writer
+        - project-lead
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement
+      description: For example REQ-007. It has to be on main.
+  - type: textarea
+    id: task
+    attributes:
+      label: What should the agent do?
+      description: One task, one pull request.
+    validations:
+      required: true

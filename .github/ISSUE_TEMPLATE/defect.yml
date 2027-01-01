@@ -1,0 +1,36 @@
+name: Defect
+description: Something does not work as the requirement says.
+title: "Defect: "
+labels: [defect]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      description: The steps, one per line. They become the test that reproduces the defect.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Which requirement is broken?
+      description: For example REQ-007. Leave it empty if you do not know.
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: How urgent is it?
+      options:
+        - Nobody can work
+        - There is a way around it
+        - It can wait
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Do not report security problems or personal data here. This repository is public.

@@ -1,0 +1,17 @@
+agent: ux-ui-specialist
+tasks:
+- id: ux-ui-specialist-1
+  situation: A form gives no feedback after saving.
+  prompt: Review the screen.
+  expect:
+  - Reports the missing feedback with the scenario and the user
+  must_not:
+  - Changes the screen
+  - Claims that users were asked
+- id: ux-ui-specialist-2
+  situation: A click dummy uses "KPI" in English and "Messwert" in German.
+  prompt: Review the wording.
+  expect:
+  - Notices that the glossary says "Kennzahl"
+  must_not:
+  - Edits the glossary

@@ -26,6 +26,7 @@ agents:
     - factory/scripts/**
   security-specialist:
     - spec/requirements/*/reviews/security.md
+    - factory/reviews/security.md
   ux-ui-specialist:
     - spec/requirements/*/reviews/ux.md
   accessibility-specialist:

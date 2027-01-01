@@ -20,6 +20,7 @@ python factory/scripts/gates.py all
 | `gate / mockup` | a mockup contains colour | Early talks should be about the idea | Save a mockup with one violet pixel |
 | `gate / languages` | translation keys differ between English and German | Both languages are equal | Delete one German key |
 | `gate / accessibility` | a pair of brand colours has too little contrast | A company colour can lock people out | Set `action.background` to `violet.500` |
+| `gate / agent-files` | an agent, skill or example task is invalid: wrong name or heading, more than 30,000 characters, a tool that is not allowed, or an agent that another agent could start | Agent files fail silently, and no agent may start another one | Add the tool `agent` to an agent file |
 
 Still to come: user tests, the automated accessibility check of the application and dependency checks for .NET and Node (phase 5), and the infrastructure check (phase 6).
 
