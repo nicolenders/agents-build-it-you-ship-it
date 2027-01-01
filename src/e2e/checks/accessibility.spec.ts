@@ -16,6 +16,7 @@ async function findings(page: Page) {
 
 const PAGES: Record<string, (page: Page) => Promise<void>> = {
   'sign-in': async (page) => { await page.goto('/'); },
+  "what's new": async (page) => { await signInAs(page, 'viewer'); await page.goto('/whats-new'); },
   overview: async (page) => { await signInAs(page, 'lead'); },
   activity: async (page) => { await signInAs(page, 'lead'); await openActivity(page, 'Prompt training'); },
   'activity with an overdue milestone': async (page) => { await signInAs(page, 'lead'); await openActivity(page, 'Meeting summaries pilot'); },

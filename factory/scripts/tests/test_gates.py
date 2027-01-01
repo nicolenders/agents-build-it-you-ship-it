@@ -193,6 +193,12 @@ def test_code_needs_an_approved_requirement():
     assert gates.traceability(context(files={"src/README.md": "x"}, requirement=None)) == []
 
 
+def test_a_package_update_needs_no_requirement():
+    files = {"src/web/package.json": "{}", "src/web/package-lock.json": "{}", "src/api/Directory.Packages.props": "x"}
+    assert gates.traceability(context(files=files, requirement=None)) == []
+    assert gates.traceability(context(files=files | {"src/web/src/App.tsx": "x"}, requirement=None))
+
+
 @pytest.mark.parametrize("files, message", [
     ({f"{REQ}/acceptance.feature": ACTIVE}, "REQ-007-AC1 is marked as built"),
     (BUILT | {"src/web/result.test.ts": "REQ-007-AC10"}, "REQ-007-AC1 is marked as built"),

@@ -11,6 +11,7 @@ import { ActivityFormPage } from './pages/ActivityFormPage';
 import { ActivityPage } from './pages/ActivityPage';
 import { KeyFigurePage } from './pages/KeyFigurePage';
 import { SignInPage } from './pages/SignInPage';
+import { WhatsNewPage } from './pages/WhatsNewPage';
 
 const loadSession = () => send(api.GET('/api/session'));
 
@@ -43,6 +44,7 @@ export function App() {
           <Route path="/activities/:id" element={<ActivityPage />} />
           <Route path="/activities/:id/edit" element={<ActivityFormPage />} />
           <Route path="/key-figures/:id" element={<KeyFigurePage />} />
+          <Route path="/whats-new" element={<WhatsNewPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>

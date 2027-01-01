@@ -12,6 +12,7 @@ function SignedIn() {
     <>
       <nav aria-label={t('nav.label')}>
         <NavLink to="/">{t('nav.activities')}</NavLink>
+        <NavLink to="/whats-new">{t('whatsNew.title')}</NavLink>
       </nav>
       <span>{t('app.signedInAs', { name: session.name, role: t(`role.${session.role}`) })}</span>
       <button type="button" className="plain" onClick={signOut}>{t('app.signOut')}</button>

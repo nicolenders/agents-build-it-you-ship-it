@@ -3,15 +3,15 @@
 
 | ID | Title | State | Criteria with an active user test | Decisions | Pull requests | Release |
 |---|---|---|---|---|---|---|
-| REQ-001 | Sign in with a role | built | 4 of 4 | ADR-003 | no data | none |
+| REQ-001 | Sign in with a role | built | 4 of 4 | ADR-003, ADR-005 | no data | none |
 | REQ-002 | Manage activities | built | 4 of 4 | ADR-001, ADR-004 | no data | none |
 | REQ-003 | Track milestones of an activity | built | 3 of 3 | ADR-004 | no data | none |
 | REQ-004 | Name responsible people | built | 3 of 3 | ADR-004 | no data | none |
 | REQ-005 | Switch the language | built | 3 of 3 | ADR-002 | no data | none |
 | REQ-006 | Define key figures | built | 3 of 3 | ADR-004 | no data | none |
-| REQ-007 | Record a monthly KPI result | built | 5 of 5 | ADR-001, ADR-002, ADR-004 | no data | none |
+| REQ-007 | Record a monthly KPI result | built | 5 of 5 | ADR-001, ADR-002, ADR-004, ADR-005 | no data | none |
 | REQ-008 | See a key figure as a chart | built | 3 of 3 | none | no data | none |
 | REQ-009 | Filter the overview | built | 3 of 3 | ADR-001 | no data | none |
 | REQ-010 | Describe the results of an activity | built | 3 of 3 | ADR-004 | no data | none |
-| REQ-011 | See what's new | approved | 0 of 2 | none | no data | none |
+| REQ-011 | See what's new | built | 2 of 2 | none | no data | none |
 | REQ-012 | Remove a person who has left | approved | 0 of 3 | ADR-004 | no data | none |

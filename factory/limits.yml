@@ -5,5 +5,7 @@ generated:
   - "**/requirements*.txt"
   - "**/package-lock.json"
   - "**/packages.lock.json"
+  - src/api/openapi.json
+  - "**/Migrations/**"
   - spec/STATUS.md
   - reports/status/**

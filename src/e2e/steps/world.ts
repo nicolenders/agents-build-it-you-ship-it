@@ -3,7 +3,7 @@ import { createBdd, test as base } from 'playwright-bdd';
 import { resetDemo, signInAs } from '../demo.ts';
 
 /** What a scenario remembers from one step to the next. */
-type World = { answer?: APIResponse; start?: { code: number | null; output: string }; before?: number; open?: (page: Page) => Promise<void> };
+type World = { answer?: APIResponse; start?: { code: number | null; output: string }; before?: number; changes?: string[]; open?: (page: Page) => Promise<void> };
 
 export const test = base.extend<{ world: World; freshData: undefined }>({
   world: async ({}, use) => use({}),

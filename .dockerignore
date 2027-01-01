@@ -1,6 +1,7 @@
 # Only what src/Dockerfile copies
 *
 !brand/tokens.json
+!docs/releases
 !src/api
 !src/web
 **/node_modules

@@ -24,6 +24,8 @@
         "required_status_checks": [
           { "context": "build and test", "integration_id": 15368 },
           { "context": "user tests", "integration_id": 15368 },
+          { "context": "backup and rollback", "integration_id": 15368 },
+          { "context": "infrastructure", "integration_id": 15368 },
           { "context": "security", "integration_id": 15368 },
           { "context": "gate / work-record", "integration_id": 15368 },
           { "context": "gate / ownership", "integration_id": 15368 },

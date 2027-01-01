@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Api.Activities;
 using Tracker.Api.KeyFigures;
@@ -5,7 +6,7 @@ using Tracker.Api.People;
 
 namespace Tracker.Api.Data;
 
-public sealed class TrackerDb(DbContextOptions<TrackerDb> options) : DbContext(options)
+public sealed class TrackerDb(DbContextOptions<TrackerDb> options) : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<Person> People => Set<Person>();
     public DbSet<Activity> Activities => Set<Activity>();
@@ -13,6 +14,7 @@ public sealed class TrackerDb(DbContextOptions<TrackerDb> options) : DbContext(o
     public DbSet<ActivityResult> Results => Set<ActivityResult>();
     public DbSet<KeyFigure> KeyFigures => Set<KeyFigure>();
     public DbSet<MonthlyValue> Values => Set<MonthlyValue>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

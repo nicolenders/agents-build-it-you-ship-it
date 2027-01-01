@@ -1,0 +1,40 @@
+# Builds and lints the Bicep files. It has no access to Azure and deploys nothing.
+name: Infrastructure
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BICEP_VERSION: 0.50.24
+  BICEP_SHA256: 241465bd948977a5ce272127d330ced921c21a99018302440cf4d3118f8313da
+
+jobs:
+  infrastructure:
+    name: infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Bicep version from NuGet
+        run: |
+          package=azure.bicep.commandline.linux-x64
+          curl --silent --show-error --fail --location --output "$RUNNER_TEMP/bicep.zip" \
+            "https://api.nuget.org/v3-flatcontainer/$package/$BICEP_VERSION/$package.$BICEP_VERSION.nupkg"
+          echo "$BICEP_SHA256  $RUNNER_TEMP/bicep.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/bicep.zip" -d "$RUNNER_TEMP/bicep"
+          chmod +x "$RUNNER_TEMP/bicep/tools/bicep"
+          echo "$RUNNER_TEMP/bicep/tools" >> "$GITHUB_PATH"
+      - name: Build and lint
+        run: infra/tests/validate.sh

@@ -17,6 +17,8 @@ Done during the setup with Claude Code, by reading the code and by calling the A
 | SEC-003 | minor | `KeyFigureEndpoints.cs`, `RecordAsync` | A replaced value is gone, and nobody sees who replaced it. This is out of scope of the requirement. | Decide whether management figures need a history. | `requirements-engineer` |
 | SEC-004 | minor | `requirement.md` | How long a name may be kept is an open question. | The person responsible for data protection has to answer it. | a person |
 
+**Later:** SEC-002 is fixed. The keys are in the database now, and a test named SEC-002 proves that a sign-in survives a restart. The keys are stored without extra encryption, so whoever can read the database can also create a sign-in.
+
 ## Checked without a finding
 
 - Viewers and contributors get status 403 from the API. Tests prove it for every address that changes data.

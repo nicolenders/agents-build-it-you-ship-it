@@ -32,7 +32,15 @@ from spec_model import (
 from trees import GitTree, Tree, changes, git, matches
 
 CODE = ["src/**"]
-NOT_CODE = ["**/*.md"]
+# A new version of a package belongs to no requirement. It still needs a work record.
+NOT_CODE = [
+    "**/*.md",
+    "**/package.json",
+    "**/package-lock.json",
+    "**/packages.lock.json",
+    "**/Directory.Packages.props",
+    "**/Dockerfile",
+]
 TEST_FILES = [
     "src/e2e/**",
     "src/**/*.test.ts",

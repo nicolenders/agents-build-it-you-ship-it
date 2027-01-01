@@ -229,7 +229,7 @@ When('I switch the language to German', async ({ page }) => {
 });
 
 Then('the navigation shows {string}', async ({ page }, text: string) => {
-  await expect(page.getByRole('navigation')).toHaveText(text);
+  await expect(page.getByRole('navigation')).toContainText(text);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
 

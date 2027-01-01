@@ -20,8 +20,7 @@ if (!builder.Environment.IsDevelopment())
     builder.Logging.ClearProviders().AddJsonConsole(options => options.UseUtcTimestamp = true);
 }
 
-builder.Services.AddDbContext<TrackerDb>((services, options) =>
-    options.UseNpgsql(services.GetRequiredService<IConfiguration>().GetConnectionString("Tracker")));
+builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Calendar>();
 builder.Services.AddScoped<PersonDirectory>();
