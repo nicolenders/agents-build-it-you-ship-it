@@ -140,7 +140,8 @@ public sealed class Commands(string root, Terminal terminal, IAzure az)
         if (isEmpty) await SeedAsync(config, devOps);
         else terminal.Say("  The repository has content already. Nothing in it is changed.");
         await setup.PermissionsAsync(projectId, repositoryId, [.. identities.Values.Select(id => config.Members[id].Descriptor)]);
-        var pipeline = await setup.PipelineAsync(repositoryId);
+        var pipeline = await setup.PipelineAsync(repositoryId, "Pull request", "/pipelines/pull-request.yml");
+        await setup.PipelineAsync(repositoryId, "Release", "/pipelines/release.yml");
         await setup.IdentitiesAsync(pipeline, members);
         await setup.PoliciesAsync(repositoryId, pipeline, personId);
         terminal.Say($"""
@@ -158,7 +159,7 @@ public sealed class Commands(string root, Terminal terminal, IAzure az)
         {
             await Seed.CreateAsync(root, folder, config,
                 GitSetting("user.name") ?? "Software Factory", GitSetting("user.email") ?? "factory@localhost");
-            await Seed.GitAsync(folder, await devOps.TokenAsync(), "push", "--quiet", config.DevOps.GitUrl, "main:main");
+            await Seed.GitWithTokenAsync(folder, await devOps.TokenAsync(), "push", "--quiet", config.DevOps.GitUrl, "main:main");
             terminal.Say("  Pushed the starting point of the product to main.");
         }
         finally { Seed.Delete(folder); }

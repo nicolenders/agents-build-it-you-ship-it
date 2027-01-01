@@ -223,7 +223,7 @@ public sealed class Workspace(
     {
         var result = await RunGitAsync(folder, remote, stop, arguments);
         return result.Ok
-            ? result.Output
+            ? result.Result
             : throw new FactoryException($"git {arguments.First(a => !a.StartsWith('-'))} failed: {AzureDevOps.End(result.Output.Trim(), 1500)}");
     }
 

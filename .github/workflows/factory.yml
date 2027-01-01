@@ -1,0 +1,67 @@
+# Checks the factory in this branch. It has no access to Azure and deploys nothing.
+name: Factory for Microsoft Foundry
+
+on:
+  push:
+    branches: [software-factory-on-msfoundry]
+  pull_request:
+    branches: [software-factory-on-msfoundry]
+
+permissions:
+  contents: read
+
+env:
+  BICEP_VERSION: 0.50.24
+  BICEP_SHA256: 241465bd948977a5ce272127d330ced921c21a99018302440cf4d3118f8313da
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned tools
+        run: |
+          pipx install "uv==0.14.0"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r template/factory/requirements-dev.txt
+      - name: Test the agents, the line and the deployment program
+        run: |
+          dotnet restore Factory.slnx --locked-mode
+          FACTORY_TEST_PYTHON="$PWD/.venv/bin/python" dotnet test --solution Factory.slnx --no-restore
+      - name: Test the gates of the product
+        run: .venv/bin/python -m pytest -c template/factory/pytest.ini template/factory/scripts/tests
+      - name: Build and lint the infrastructure
+        run: |
+          package=azure.bicep.commandline.linux-x64
+          curl --silent --show-error --fail --location --output "$RUNNER_TEMP/bicep.zip" \
+            "https://api.nuget.org/v3-flatcontainer/$package/$BICEP_VERSION/$package.$BICEP_VERSION.nupkg"
+          echo "$BICEP_SHA256  $RUNNER_TEMP/bicep.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/bicep.zip" -d "$RUNNER_TEMP/bicep"
+          bicep="$RUNNER_TEMP/bicep/tools/bicep"
+          chmod +x "$bicep"
+          for file in infra/main.bicep infra/modules/*.bicep; do "$bicep" lint "$file"; done 2>&1 | tee lint.log
+          [ ! -s lint.log ]
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        target: [slim, full]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --target "${{ matrix.target }}" --tag factory .
+      - name: Start it
+        run: |
+          docker run --detach --name factory --publish 8088:8088 \
+            --env FACTORY_AGENT=backend-developer --env FACTORY_MODEL=none --env FACTORY_DEVOPS_ORGANIZATION=none \
+            --env FACTORY_DEVOPS_PROJECT=none --env FACTORY_DEVOPS_REPOSITORY=none \
+            --env FOUNDRY_PROJECT_ENDPOINT=https://none.services.ai.azure.com/api/projects/none factory
+          for _ in $(seq 30); do curl --silent --fail localhost:8088/readiness && exit 0; sleep 1; done
+          docker logs factory; exit 1

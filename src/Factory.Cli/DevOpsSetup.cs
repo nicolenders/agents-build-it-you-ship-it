@@ -9,8 +9,6 @@ namespace Factory.Cli;
 /// </summary>
 public sealed class DevOpsSetup(AzureDevOps devOps, Terminal terminal, TimeSpan? pause = null)
 {
-    public const string PipelineFile = "/pipelines/pull-request.yml";
-    private const string PipelineName = "Pull request";
     private readonly DevOpsTarget target = devOps.Target;
     private TimeSpan Pause => pause ?? TimeSpan.FromSeconds(3);
 
@@ -128,10 +126,10 @@ public sealed class DevOpsSetup(AzureDevOps devOps, Terminal terminal, TimeSpan?
         terminal.Say("  Agents may push branches and open pull requests, and nothing more.");
     }
 
-    public async Task<int> PipelineAsync(string repositoryId)
+    public async Task<int> PipelineAsync(string repositoryId, string title, string file)
     {
         var all = (await Get(Project("pipelines?$top=1000")))["value"]!.AsArray();
-        var name = $"{PipelineName} {target.Repository}";
+        var name = $"{title} {target.Repository}";
         if (Find(all, name) is { } existing) return existing["id"]!.GetValue<int>();
         var created = await Post(Project("pipelines"), new JsonObject
         {
@@ -140,11 +138,11 @@ public sealed class DevOpsSetup(AzureDevOps devOps, Terminal terminal, TimeSpan?
             ["configuration"] = new JsonObject
             {
                 ["type"] = "yaml",
-                ["path"] = PipelineFile,
+                ["path"] = file,
                 ["repository"] = new JsonObject { ["id"] = repositoryId, ["type"] = "azureReposGit" },
             },
         });
-        terminal.Say("  Created the pipeline for the checks.");
+        terminal.Say($"  Created the pipeline {title}.");
         return created["id"]!.GetValue<int>();
     }
 

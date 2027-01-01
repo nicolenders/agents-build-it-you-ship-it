@@ -30,7 +30,7 @@ public static partial class Seed
         await GitAsync(target, "checkout-index", "--all");
 
         var shortName = ShortName(config.ProductName);
-        Replace(target, "README.md", ("{{name}}", config.ProductName), ("{{url}}", config.DevOps.GitUrl), ("{{project}}", config.DevOps.ProjectUrl));
+        Replace(target, "README.md", ("{{name}}", config.ProductName), ("{{url}}", config.DevOps.GitUrl));
         Replace(target, "compose.yaml", ("\nname: product\n", $"\nname: {shortName}\n"));
         Replace(target, "infra/main.bicepparam", ("applicationName = 'product'", $"applicationName = '{shortName}'"));
         File.Copy(Path.Combine(root, "LICENSE"), Path.Combine(target, "factory/LICENSE"));
@@ -40,10 +40,12 @@ public static partial class Seed
             "commit", "--quiet", "--no-verify", "-m", "Start from the software factory");
     }
 
-    /// <summary>Git writes its objects read-only, and Windows refuses to delete such files.</summary>
+    /// <summary>Git writes its objects read-only, and Windows refuses to delete such files. Only .git is touched, which has no links.</summary>
     public static void Delete(string folder)
     {
-        foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+        if (OperatingSystem.IsWindows())
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(folder, ".git"), "*", SearchOption.AllDirectories))
+                File.SetAttributes(file, FileAttributes.Normal);
         Directory.Delete(folder, recursive: true);
     }
 
@@ -58,10 +60,10 @@ public static partial class Seed
         File.WriteAllText(file, text, new UTF8Encoding(false));
     }
 
-    public static async Task GitAsync(string folder, params string[] arguments) => await GitAsync(folder, null, arguments);
+    public static Task GitAsync(string folder, params string[] arguments) => GitWithTokenAsync(folder, null, arguments);
 
     /// <summary>The token goes through a variable, so that it is not visible in the list of processes.</summary>
-    public static async Task GitAsync(string folder, string? token, params string[] arguments)
+    public static async Task GitWithTokenAsync(string folder, string? token, params string[] arguments)
     {
         var start = new ProcessStartInfo("git") { WorkingDirectory = folder, RedirectStandardError = true, RedirectStandardOutput = true };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
@@ -79,7 +81,7 @@ public static partial class Seed
         var error = await process.StandardError.ReadToEndAsync();
         await output;
         await process.WaitForExitAsync();
-        if (process.ExitCode != 0) throw new FactoryException($"git {arguments.First(a => !a.StartsWith('-'))} failed: {error.Trim()}");
+        if (process.ExitCode != 0) throw new FactoryException($"git {arguments.First(a => !a.StartsWith('-') && !a.Contains('='))} failed: {error.Trim()}");
     }
 
     [GeneratedRegex("[^a-z0-9]+")]

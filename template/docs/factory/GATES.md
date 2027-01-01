@@ -50,7 +50,7 @@ The summary of the pipeline run shows which agents the work record proposes, and
 
 ## How the gates protect themselves
 
-- Before an agent pushes, its host compares the changed files with its folders and runs the gates. The rules for that come from `main`, and the shell of the agent cannot change them in the image.
+- Before an agent pushes, its host compares the changed files with its folders and runs the gates. The rules for that come from `main`. This check is an early hint for the agent. A command in the sandbox could get around it, so the pipeline decides.
 - In the pipeline, the scripts and the policy come from `main` as well, so a pull request cannot loosen the rule it is measured against. A new or changed gate takes effect after it is merged.
 - Azure DevOps says who opened the pull request, not the work record. Each agent has its own identity.
 - The pipeline file itself comes from the pull request. [LIMITS.md](LIMITS.md) explains what that means.

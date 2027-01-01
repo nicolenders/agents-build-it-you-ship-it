@@ -35,7 +35,7 @@ public sealed class CliTests
     private static async Task<(FactoryConfig Config, string Output)> Ask(Dictionary<string, string> az, params string[] lines)
     {
         var output = new StringWriter();
-        var config = await new Questions(new(new StringReader(string.Join('\n', lines)), output), new FakeAz(az)).AskAsync();
+        var config = await new Questions(new(new StringReader(string.Join('\n', lines) + "\n"), output), new FakeAz(az)).AskAsync();
         return (config, output.ToString());
     }
 

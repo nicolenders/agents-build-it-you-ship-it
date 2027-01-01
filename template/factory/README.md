@@ -2,7 +2,7 @@
 
 The rules and scripts that the agents have to follow. They are separate from the product in `src/`.
 
-The agents themselves are not in this repository. Their prompts, skills and deployment are in the repository of the factory, in the branch `software-factory-on-msfoundry`. If you change `ownership.yml` or the schemas here, compare them with that branch, because the agents bring a copy of the ownership rules with them.
+The agents themselves are not in this repository. Their prompts, skills and deployment are in the repository of the factory, in the branch `software-factory-on-msfoundry`. They read `AGENTS.md`, `ownership.yml` and the gates from `main` of this repository, so a change here works for the next task.
 
 | Path | Content | State |
 |---|---|---|
