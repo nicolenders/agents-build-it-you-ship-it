@@ -31,7 +31,7 @@ TEXTS = {
         "green": "Green", "yellow": "Yellow", "red": "Red", "status": "Overall",
         "built": "Requirements built", "criteria": "Criteria with a user test", "released": "Requirements released",
         "high_risks": "High risks", "open_points": "Open points", "overdue": "Points overdue",
-        "of": "of", "source": "Source", "since": "since", "first": "first report", "same": "no change since",
+        "of": "of", "source": "Source", "since": "since", "on": "on", "first": "first report", "same": "no change since",
         "top_risks": "Top risks", "next": "Next milestone", "decisions": "Decisions needed", "more": "and {n} more",
         "planned": "planned", "actual": "actual", "today": "Report date", "running": "running", "ahead": "not reached", "milestones": "Milestones",
         "state": "By state", "topic": "By topic", "topic_source": "built or released, of all requirements of the topic",
@@ -47,7 +47,7 @@ TEXTS = {
         "green": "Grün", "yellow": "Gelb", "red": "Rot", "status": "Gesamt",
         "built": "Anforderungen gebaut", "criteria": "Kriterien mit User-Test", "released": "Anforderungen veröffentlicht",
         "high_risks": "Hohe Risiken", "open_points": "Offene Punkte", "overdue": "Punkte überfällig",
-        "of": "von", "source": "Quelle", "since": "seit", "first": "erster Bericht", "same": "unverändert seit",
+        "of": "von", "source": "Quelle", "since": "seit", "on": "am", "first": "erster Bericht", "same": "unverändert seit",
         "top_risks": "Wichtigste Risiken", "next": "Nächster Meilenstein", "decisions": "Nötige Entscheidungen", "more": "und {n} weitere",
         "planned": "geplant", "actual": "tatsächlich", "today": "Berichtstag", "running": "läuft", "ahead": "noch nicht erreicht", "milestones": "Meilensteine",
         "state": "Nach Status", "topic": "Nach Thema", "topic_source": "gebaut oder veröffentlicht, von allen Anforderungen des Themas",
@@ -171,6 +171,9 @@ class Report:
             change = t["first"]
         elif item["previous"] is None or item["value"] is None:
             change = t["no_data"]
+        elif item["total"] != item.get("previous_total"):
+            # "No change" would be wrong if there are more requirements than before.
+            change = f"{item['previous']} {t['of']} {item['previous_total']} {t['on']} {self.day(self.data['previous'])}"
         else:
             difference = item["value"] - item["previous"]
             change = f"{difference:+d} {t['since']} " if difference else f"{t['same']} "

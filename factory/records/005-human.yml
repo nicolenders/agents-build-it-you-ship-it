@@ -1,0 +1,25 @@
+agent: human
+requirement: null
+summary: >-
+  Phase 8 of the setup: the dress rehearsal. Adds the runbook, a script that prepares and
+  resets the demo in a separate folder, the evidence for each acceptance criterion and the
+  list of steps for a person. Makes the gates faster and corrects the comparison in the
+  status report. Prepared with Claude Code, not by the agents of this repository.
+changed:
+  - docs/**
+  - factory/**
+  - README.md
+assumptions:
+  - The demo runs locally in VS Code, and GitHub only shows a prepared red pull request.
+open_questions:
+  - How long do the agents need for the prompts in the runbook?
+impact:
+  - agent: project-lead
+    reason: The report now shows the old total when the number of requirements has changed
+    urgency: later
+  - agent: security-specialist
+    reason: The gates read files with one long-running Git process
+    urgency: next
+next_step:
+  agent: human
+  proposal: Merge, then rehearse the runbook once with a Copilot account

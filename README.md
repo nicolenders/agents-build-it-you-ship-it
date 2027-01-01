@@ -5,7 +5,7 @@ This repository is a small software factory. Twelve GitHub Copilot agents each d
 > **An instruction is a request, a gate is a decision.**
 > "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
 
-**Current state: phase 7 of 8.** The product runs on your computer with one command. Eleven of twelve requirements are built, and their user tests run in a browser in every pull request. The infrastructure for Azure is described and checked, but nobody has deployed it. The dress rehearsal of the demo comes next, see the [roadmap](#roadmap).
+**Current state: all eight phases are done.** The product runs on your computer with one command. Eleven of twelve requirements are built, and their user tests run in a browser in every pull request. The infrastructure for Azure is described and checked, but nobody has deployed it. Nobody has run the twelve agents with a Copilot account yet. [`EVIDENCE.md`](docs/factory/EVIDENCE.md) says what was seen and what was not tested.
 
 ![The page of the key figure "People trained" with a bar chart, a table and the form to record a result](docs/images/key-figure.png)
 
@@ -95,13 +95,14 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 - **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
 - **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
 - **Take the gates.** They are small Python functions with a good and a bad test case each. They check who may change which folder, protect approved user tests and link code to requirements. [`GATES.md`](docs/factory/GATES.md) explains each one, and [`LIMITS.md`](docs/factory/LIMITS.md) says what they cannot do.
+- **Give the demo.** Ten minutes, with exact prompts, a fallback for each step and a reset that never touches GitHub. See the [runbook](docs/factory/RUNBOOK.md).
+- **See who else is affected.** Change a user test or add a field, and a comment in the pull request names the agents that should look at it, and why.
+- **Swap the product.** Keep the agents and gates, replace `spec/`, `brand/` and `src/`, and build something else.
 
-**When the factory is complete**
+**With a Copilot plan or after the first release**
 
 - **Send a wish down the line.** Follow one sentence from the requirement to the running feature, with a stop after every station.
 - **Read a release note and follow it back.** From the published version through the test and the decision to the wish. The [notes](docs/releases/0.1.0.en.md) exist, the first release does not.
-- **See who else is affected.** Add one field, and read which other agents should look at the change and why.
-- **Swap the product.** Keep the agents and gates, replace `spec/`, `brand/` and `src/`, and build something else.
 
 ## Quick start
 
@@ -156,8 +157,8 @@ Each phase is one pull request, approved by a person.
 | 4 | Requirements, user tests, architecture decisions, mockup and click dummy | done |
 | 5 | The product with API, database and web frontend, started with one command | done |
 | 6 | Infrastructure, pipelines and release workflow | done |
-| 7 | Status report, documentation, guides for Jira and Azure DevOps | this version |
-| 8 | Dress rehearsal of the complete demo | planned |
+| 7 | Status report, documentation, guides for Jira and Azure DevOps | done |
+| 8 | Dress rehearsal of the complete demo | this version |
 
 ## Technology
 

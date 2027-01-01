@@ -2,6 +2,24 @@
 
 These steps need a person with admin rights. No script or agent does them for you.
 
+## What only you can do
+
+| Step | Needed for | Where |
+|---|---|---|
+| Turn on GitHub Copilot, and the cloud agent if you want it | Running an agent | [Step 1](#1-turn-on-github-copilot) |
+| Try the agents with their [example tasks](../../factory/evals/README.md) | Knowing that they work | Nobody has done this yet |
+| Activate the ruleset | Gates that really block | [Step 3](#3-protect-main) |
+| Turn on Dependabot alerts, secret scanning and push protection | Supply chain | [Step 4](#4-turn-on-the-security-features) |
+| Publish version 0.1.0 | The state "released", and an image to go back to | [Step 5](#5-publish-a-version) |
+| Merge or close the pull requests of Dependabot, after adding a work record | Current packages | [Step 4](#4-turn-on-the-security-features) |
+| Put real dates into `project/plan.yml` | A true status report | [`project/`](../../project/README.md) |
+| Answer the questions on data protection and the works council | Using it with real people | [`open-points.yml`](../../project/open-points.yml) |
+| Choose region and budget, and create the resource group | A deployment to Azure | [`infra/`](../../infra/README.md#before-you-deploy) |
+| Connect Jira or Azure DevOps | Requirements from tickets | [Integrations](../integrations/README.md) |
+| Rehearse the demo with your account, and record it | The talk | [RUNBOOK.md](RUNBOOK.md) |
+
+For a demo, the first three are enough. The rest can wait.
+
 ## 1. Turn on GitHub Copilot
 
 | Where you run agents | What you need |
