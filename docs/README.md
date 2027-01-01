@@ -2,7 +2,7 @@
 
 | Folder | Content | Planned |
 |---|---|---|
-| `adr/` | Architecture decision records | Phase 4 |
+| [`adr/`](adr) | Architecture decision records | Available |
 | `admin/` | How to run the product | Phase 7 |
 | [`developer/`](developer/agents.md) | How to use and change the agents. The product follows. | Agents available, product in phase 7 |
 | `user/en/`, `user/de/` | How to use the product, in English and German | Phase 7 |

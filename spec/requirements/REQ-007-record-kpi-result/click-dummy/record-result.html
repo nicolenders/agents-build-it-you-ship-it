@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<!-- origin: setup-example. Click dummy for REQ-007. Values come from brand/tokens.json. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Click dummy: Record a result</title>
+<style>
+:root {
+  --page-background: #FFFFFF;
+  --page-text: #333333;
+  --page-text-muted: #666666;
+  --page-link: #5D4386;
+  --panel-background: #EBE2F9;
+  --panel-text: #3E2C59;
+  --action-background: #7C59B2;
+  --action-background-hover: #5D4386;
+  --action-text: #FFFFFF;
+  --control-border: #666666;
+  --focus-ring: #5D4386;
+  --chart-bar: #7C59B2;
+  --success-background: #00D17C;
+  --success-text: #000000;
+  --warning-background: #FFFC2E;
+  --warning-text: #000000;
+  --violet-500: #9B6FDF;
+  --violet-300: #C3A9EC;
+}
+* { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.5 Arial, sans-serif; color: var(--page-text); background: var(--page-background); }
+button, select, input { font: inherit; color: inherit; min-height: 44px; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.dummy { background: var(--warning-background); color: var(--warning-text); padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+.dummy label { display: inline-flex; gap: 8px; align-items: center; }
+header { background: var(--panel-background); color: var(--panel-text); padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+header strong { font-size: 20px; margin-right: auto; }
+.logo { width: 28px; height: 28px; position: relative; flex: none; }
+.logo::before, .logo::after { content: ""; position: absolute; width: 18px; height: 18px; }
+.logo::before { background: var(--violet-300); right: 0; bottom: 0; }
+.logo::after { background: var(--action-background); left: 0; top: 0; }
+.languages button { background: none; border: 0; padding: 0 8px; cursor: pointer; text-decoration: underline; }
+.languages button[aria-pressed="true"] { font-weight: bold; text-decoration: none; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 32px; line-height: 1.25; margin: 0; }
+h2 { font-size: 20px; margin: 0 0 16px; }
+.muted { color: var(--page-text-muted); margin: 4px 0 24px; }
+.columns { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; align-items: start; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--control-border); padding: 24px; background: var(--page-background); box-shadow: 8px 8px 0 var(--panel-background); min-width: 0; }
+svg { width: 100%; height: auto; display: block; }
+svg text { font: 14px Arial, sans-serif; fill: var(--page-text); }
+svg .in-bar { fill: var(--action-text); font-weight: bold; }
+table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+caption { text-align: left; font-weight: bold; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--control-border); font-weight: normal; }
+thead th { font-weight: bold; }
+.field { margin-bottom: 16px; }
+.field label { display: block; margin-bottom: 4px; }
+.field input, .field select { width: 100%; padding: 8px; border: 1px solid var(--control-border); background: var(--page-background); }
+.field [aria-invalid="true"] { border: 3px solid var(--page-text); }
+.error { font-weight: bold; margin: 4px 0 0; }
+.error:not(:empty)::before { content: "\26A0\00A0"; }
+.button { border: 0; padding: 8px 24px; font-weight: bold; cursor: pointer; background: var(--action-background); color: var(--action-text); }
+.button:hover { background: var(--action-background-hover); }
+/* Intentional finding A11Y-001 for the demo: white on #9B6FDF reaches only 3.66:1. */
+#save { background: var(--violet-500); }
+.secondary { background: var(--page-background); color: var(--page-link); border: 2px solid var(--page-link); }
+.secondary:hover { background: var(--panel-background); }
+.saved:not(:empty) { background: var(--success-background); color: var(--success-text); padding: 8px 16px; margin-top: 16px; font-weight: bold; }
+.saved:not(:empty)::before { content: "\2713\00A0"; }
+</style>
+</head>
+<body>
+<div class="dummy" role="region" aria-labelledby="note">
+  <strong id="note" data-text="note"></strong>
+  <label><span data-text="viewAs"></span>
+    <select id="role"><option value="lead" data-text="lead"></option><option value="contributor" data-text="contributor"></option></select>
+  </label>
+  <button type="button" class="button secondary" id="reset" data-text="reset"></button>
+</div>
+<header>
+  <span class="logo" aria-hidden="true"></span>
+  <strong>AI Transformation Tracker</strong>
+  <span id="person"></span>
+  <span class="languages" role="group" data-label="language">
+    <button type="button" lang="en" data-language="en">English</button>
+    <button type="button" lang="de" data-language="de">Deutsch</button>
+  </span>
+</header>
+<main>
+  <h1>People trained</h1>
+  <p class="muted" id="range"></p>
+  <div class="columns">
+    <section class="card" aria-labelledby="values-title">
+      <h2 id="values-title" data-text="values"></h2>
+      <p id="empty" data-text="empty"></p>
+      <div id="chart"></div>
+      <table id="table">
+        <caption data-text="tableCaption"></caption>
+        <thead><tr><th scope="col" data-text="month"></th><th scope="col" data-text="value"></th><th scope="col" data-text="savedBy"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section class="card" id="form-card" aria-labelledby="form-title">
+      <h2 id="form-title" data-text="record"></h2>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="month" data-text="month"></label>
+          <select id="month" aria-describedby="month-error"></select>
+          <p class="error" id="month-error"></p>
+        </div>
+        <div class="field">
+          <label for="value" data-text="valueInPercent"></label>
+          <input id="value" inputmode="decimal" autocomplete="off" aria-describedby="value-error">
+          <p class="error" id="value-error"></p>
+        </div>
+        <button class="button" id="save" data-text="save"></button>
+      </form>
+      <div id="confirm" hidden>
+        <p id="question" tabindex="-1"></p>
+        <button type="button" class="button" id="replace" data-text="replace"></button>
+        <button type="button" class="button secondary" id="keep"></button>
+      </div>
+      <div class="saved" id="saved" role="status"></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const TEXT = {
+  en: {
+    title: "Click dummy: Record a result", note: "Click dummy, no real data", viewAs: "View as", lead: "Lead", contributor: "Contributor", reset: "Start again",
+    language: "Language", range: (b, t) => `Baseline ${b}, target ${t}`, values: "Values by month", empty: "No values yet",
+    tableCaption: "The same values as a table", month: "Month", value: "Result", savedBy: "Saved by", record: "Record a result",
+    valueInPercent: "Result in %", save: "Save result", replace: "Replace", keep: v => `Keep ${v}`,
+    question: (m, o, n) => `${m} already has the value ${o}. Replace it with ${n}?`, saved: "Result saved", target: t => `Target ${t}`,
+    numberError: "Enter a number", monthError: "Choose this month or an earlier one", chart: "Bar chart. The table below shows the same values."
+  },
+  de: {
+    title: "Klick-Dummy: Ergebnis erfassen", note: "Klick-Dummy, keine echten Daten", viewAs: "Ansicht als", lead: "Leitung", contributor: "Mitarbeit", reset: "Von vorn beginnen",
+    language: "Sprache", range: (b, t) => `Ausgangswert ${b}, Zielwert ${t}`, values: "Werte pro Monat", empty: "Noch keine Werte",
+    tableCaption: "Dieselben Werte als Tabelle", month: "Monat", value: "Ergebnis", savedBy: "Gespeichert von", record: "Ergebnis erfassen",
+    valueInPercent: "Ergebnis in %", save: "Ergebnis speichern", replace: "Ersetzen", keep: v => `${v} behalten`,
+    question: (m, o, n) => `Für ${m} gibt es schon den Wert ${o}. Durch ${n} ersetzen?`, saved: "Ergebnis gespeichert", target: t => `Zielwert ${t}`,
+    numberError: "Gib eine Zahl ein", monthError: "Wähle diesen oder einen früheren Monat", chart: "Balkendiagramm. Die Tabelle darunter zeigt dieselben Werte."
+  }
+};
+const NOW = "2027-01", MONTHS = ["2026-10", "2026-11", "2026-12", "2027-01", "2027-02"], TARGET = 80, BASELINE = 20;
+const START = { "2026-10": 31, "2026-11": 44, "2026-12": 58 };
+const $ = id => document.getElementById(id);
+let language = "en", values = { ...START }, pending = null, errors = {}, saved = false;
+
+const t = () => TEXT[language];
+const percent = v => `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(v)} %`;
+const monthName = (m, style = "long") => new Intl.DateTimeFormat(language, { month: style, year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
+
+function parse(text) {
+  const clean = text.trim();
+  const pattern = language === "de" ? /^\d+(,\d+)?$/ : /^\d+(\.\d+)?$/;
+  return pattern.test(clean) ? Number(clean.replace(",", ".")) : null;
+}
+
+function drawChart(months) {
+  const y = v => 250 - v * 2.2;
+  const bars = months.map((m, i) => `<rect x="${40 + i * 100}" y="${y(values[m])}" width="60" height="${values[m] * 2.2}" fill="var(--chart-bar)"/>
+    <text x="${70 + i * 100}" y="${y(values[m]) + 18}" text-anchor="middle" class="in-bar">${percent(values[m])}</text>
+    <text x="${70 + i * 100}" y="272" text-anchor="middle">${monthName(m, "short")}</text>`).join("");
+  $("chart").innerHTML = `<svg viewBox="0 0 560 285" role="img" aria-label="${t().chart}">
+    <line x1="20" y1="250" x2="560" y2="250" stroke="var(--control-border)"/>${bars}
+    <line x1="20" y1="${y(TARGET)}" x2="560" y2="${y(TARGET)}" stroke="var(--page-text)" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="558" y="${y(TARGET) - 8}" text-anchor="end">${t().target(percent(TARGET))}</text></svg>`;
+}
+
+function render() {
+  const text = t(), months = MONTHS.filter(m => m in values), lead = $("role").value === "lead";
+  document.documentElement.lang = language;
+  document.title = text.title;
+  document.querySelectorAll("[data-text]").forEach(e => { e.textContent = text[e.dataset.text]; });
+  document.querySelectorAll("[data-label]").forEach(e => e.setAttribute("aria-label", text[e.dataset.label]));
+  document.querySelectorAll("[data-language]").forEach(e => e.setAttribute("aria-pressed", e.dataset.language === language));
+  $("person").textContent = lead ? `Mia Muster, ${text.lead}` : `Tom Beispiel, ${text.contributor}`;
+  $("range").textContent = text.range(percent(BASELINE), percent(TARGET));
+  const chosen = $("month").value || NOW;
+  $("month").innerHTML = MONTHS.map(m => `<option value="${m}">${monthName(m)}</option>`).join("");
+  $("month").value = chosen;
+  $("empty").hidden = months.length > 0;
+  $("chart").hidden = $("table").hidden = months.length === 0;
+  drawChart(months);
+  $("table").tBodies[0].innerHTML = months.map(m => `<tr><th scope="row">${monthName(m)}</th><td>${percent(values[m])}</td><td>Mia Muster</td></tr>`).join("");
+  $("form-card").hidden = !lead;
+  for (const [field, key] of [["month", "monthError"], ["value", "numberError"]]) {
+    $(`${field}-error`).textContent = errors[field] ? text[key] : "";
+    $(field).setAttribute("aria-invalid", Boolean(errors[field]));
+  }
+  $("form").hidden = pending !== null;
+  $("confirm").hidden = pending === null;
+  if (pending) {
+    $("question").textContent = text.question(monthName(pending.month), percent(values[pending.month]), percent(pending.value));
+    $("keep").textContent = text.keep(percent(values[pending.month]));
+  }
+  $("saved").textContent = saved ? text.saved : "";
+}
+
+function store(month, value) {
+  values[month] = value;
+  pending = null;
+  saved = true;
+  $("value").value = "";
+  render();
+}
+
+$("form").addEventListener("submit", event => {
+  event.preventDefault();
+  const month = $("month").value, value = parse($("value").value);
+  errors = { month: month > NOW, value: value === null };
+  saved = false;
+  if (errors.month || errors.value) { render(); $(errors.month ? "month" : "value").focus(); return; }
+  if (month in values) { pending = { month, value }; render(); $("question").focus(); return; }
+  store(month, value);
+});
+$("replace").addEventListener("click", () => { store(pending.month, pending.value); $("month").focus(); });
+$("keep").addEventListener("click", () => { pending = null; render(); $("value").focus(); });
+$("role").addEventListener("change", () => { pending = null; errors = {}; saved = false; render(); });
+$("reset").addEventListener("click", () => { values = { ...START }; pending = null; errors = {}; saved = false; $("value").value = ""; $("month").value = NOW; render(); });
+document.querySelectorAll("[data-language]").forEach(e => e.addEventListener("click", () => {
+  // Carry a typed number over to the other way of writing it.
+  const typed = parse($("value").value);
+  language = e.dataset.language;
+  if (typed !== null) $("value").value = String(typed).replace(".", language === "de" ? "," : ".");
+  render();
+}));
+render();
+</script>
+</body>
+</html>

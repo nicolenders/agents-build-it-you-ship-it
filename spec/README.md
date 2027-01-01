@@ -31,4 +31,4 @@ A state is derived from the repository and never typed by hand.
 | built | Every acceptance criterion has at least one active test that passed the required checks |
 | released | The requirement is named in the release notes of a published version |
 
-`python factory/scripts/status.py` generates [`STATUS.md`](STATUS.md), and a gate checks that it is correct. "Active" means that the scenario does not carry the tag `@pending`. The first requirements are planned for phase 4.
+`python factory/scripts/status.py` generates [`STATUS.md`](STATUS.md), and a gate checks that it is correct. "Active" means that the scenario does not carry the tag `@pending`.

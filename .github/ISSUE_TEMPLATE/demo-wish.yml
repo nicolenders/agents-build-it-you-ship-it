@@ -1,0 +1,19 @@
+name: Demo wish
+description: The raw wish for the live demo. It is filled in, and nobody has thought it through yet.
+title: "Wish: export the results of a year"
+labels: [wish, demo]
+body:
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would you like to have?
+      value: |
+        Every January I copy the numbers of all activities into a spreadsheet for the
+        management. That takes me two days. Can we have an export?
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: Who needs it?
+      value: Team leads, I think
