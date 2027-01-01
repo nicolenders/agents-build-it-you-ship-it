@@ -92,6 +92,7 @@ def collect(tree: Tree, tags: set[str], day: str, commit: str) -> dict:
                 "value": value,
                 "total": total,
                 "previous": before and before["figures"].get(name, {}).get("value"),
+                "previous_total": before and before["figures"].get(name, {}).get("total"),
                 "source": source,
             }
             for name, (value, total, source) in figures.items()

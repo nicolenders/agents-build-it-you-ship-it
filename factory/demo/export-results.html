@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- origin: setup-example. Click dummy for REQ-013. Values come from brand/tokens.json. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Click dummy: Export the results of a year</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.5 Arial, sans-serif; color: #333333; background: #FFFFFF; }
+button, select { font: inherit; color: inherit; min-height: 44px; padding: 8px 16px; border-radius: 0; }
+select { border: 1px solid #666666; background: #FFFFFF; }
+:focus-visible { outline: 3px solid #5D4386; outline-offset: 2px; }
+.dummy, header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 8px 24px; }
+.dummy { background: #FFFC2E; color: #000000; }
+header { background: #EBE2F9; color: #3E2C59; }
+header strong { font-size: 20px; margin-right: auto; }
+header button { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+header button[aria-pressed="true"] { font-weight: bold; text-decoration: none; }
+main { max-width: 800px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 32px; line-height: 1.25; margin: 0 0 24px; }
+.card { border: 1px solid #666666; box-shadow: 8px 8px 0 #EBE2F9; padding: 24px; }
+label { display: block; margin-bottom: 4px; }
+.button { display: block; margin-top: 16px; border: 0; background: #7C59B2; color: #FFFFFF; font-weight: bold; cursor: pointer; }
+.button:hover { background: #5D4386; }
+.message:not(:empty) { margin-top: 16px; padding: 8px 16px; font-weight: bold; border: 2px solid #333333; }
+.message.done { background: #00D17C; color: #000000; border: 0; }
+table { border-collapse: collapse; width: 100%; margin-top: 24px; }
+caption { text-align: left; font-weight: bold; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid #666666; }
+</style>
+</head>
+<body>
+<div class="dummy" role="region" aria-labelledby="note">
+  <strong id="note" data-text="note"></strong>
+  <label><span data-text="viewAs"></span>
+    <select id="role"><option value="lead" data-text="lead"></option><option value="contributor" data-text="contributor"></option></select>
+  </label>
+</div>
+<header>
+  <strong>AI Transformation Tracker</strong>
+  <button type="button" lang="en" data-language="en">English</button>
+  <button type="button" lang="de" data-language="de">Deutsch</button>
+</header>
+<main>
+  <h1 data-text="title"></h1>
+  <p id="notAllowed" data-text="notAllowed"></p>
+  <section class="card" id="form">
+    <label for="year" data-text="year"></label>
+    <select id="year"><option>2026</option><option>2025</option><option>2024</option></select>
+    <button type="button" class="button" id="export" data-text="export"></button>
+    <p class="message" id="message" role="status"></p>
+    <table id="file" hidden>
+      <caption data-text="content"></caption>
+      <thead><tr><th scope="col" data-text="activity"></th><th scope="col" data-text="figure"></th><th scope="col" data-text="unit"></th><th scope="col" data-text="month"></th><th scope="col" data-text="value"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<script>
+"use strict";
+const TEXT = {
+  en: { note: "Click dummy, no real data", viewAs: "View as", lead: "Lead", contributor: "Contributor", title: "Export the results of a year",
+    notAllowed: "A contributor sees no export. This page would not be in the menu.", year: "Year", export: "Export as a file",
+    done: y => `The file results-${y}.csv was saved`, empty: y => `There are no values for ${y}`, content: "What the file contains",
+    activity: "Activity", figure: "Key figure", unit: "Unit", month: "Month", value: "Value" },
+  de: { note: "Klick-Dummy, keine echten Daten", viewAs: "Ansicht als", lead: "Leitung", contributor: "Mitarbeit", title: "Ergebnisse eines Jahres exportieren",
+    notAllowed: "Mit der Rolle Mitarbeit gibt es keinen Export. Diese Seite wäre nicht im Menü.", year: "Jahr", export: "Als Datei exportieren",
+    done: y => `Die Datei ergebnisse-${y}.csv wurde gespeichert`, empty: y => `Für ${y} gibt es keine Werte`, content: "Was die Datei enthält",
+    activity: "Aktivität", figure: "Kennzahl", unit: "Einheit", month: "Monat", value: "Wert" }
+};
+const ROWS = { 2026: [["2026-10", 31], ["2026-11", 44], ["2026-12", 58]], 2025: [["2025-12", 20]], 2024: [] };
+const $ = id => document.getElementById(id);
+let language = "en", exported = null;
+
+function render() {
+  const text = TEXT[language], lead = $("role").value === "lead", rows = exported ? ROWS[exported] : [];
+  document.documentElement.lang = language;
+  document.querySelectorAll("[data-text]").forEach(e => { e.textContent = text[e.dataset.text]; });
+  document.querySelectorAll("[data-language]").forEach(e => e.setAttribute("aria-pressed", e.dataset.language === language));
+  $("form").hidden = !lead;
+  $("notAllowed").hidden = lead;
+  $("message").textContent = exported ? (rows.length ? text.done(exported) : text.empty(exported)) : "";
+  $("message").classList.toggle("done", rows.length > 0);
+  $("file").hidden = rows.length === 0;
+  $("file").tBodies[0].innerHTML = rows.map(([month, value]) => `<tr><td>Prompt training</td><td>People trained</td><td>%</td><td>${month}</td><td>${value}</td></tr>`).join("");
+}
+$("export").addEventListener("click", () => { exported = $("year").value; render(); });
+$("year").addEventListener("change", () => { exported = null; render(); });
+$("role").addEventListener("change", () => { exported = null; render(); });
+document.querySelectorAll("[data-language]").forEach(e => e.addEventListener("click", () => { language = e.dataset.language; render(); }));
+render();
+</script>
+</body>
+</html>

@@ -56,11 +56,13 @@ def test_a_wrong_file_is_an_error():
 def test_change_since_the_last_report():
     last = data(SPEC | PROJECT, "2027-01-08")
     last["figures"]["open_points"]["value"] = 5
+    last["figures"]["criteria"]["total"] = 3
     files = SPEC | PROJECT | {"reports/status/2027-01-08/data.json": json.dumps(last), "reports/status/2027-01-22/data.json": "{}"}
     assert data(files)["previous"] == "2027-01-08"
     html = page(files)
     assert "-2 since 8 Jan 2027" in html
     assert "no change since 8 Jan 2027" in html
+    assert "1 of 3 on 8 Jan 2027" in html
 
 
 def test_text_is_escaped_and_the_light_has_a_word():

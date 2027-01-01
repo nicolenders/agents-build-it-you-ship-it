@@ -4,6 +4,7 @@ The gates never check out or run the content of a pull request. They read it as 
 """
 
 import subprocess
+import weakref
 from pathlib import Path, PurePosixPath
 
 MAX_FILE_BYTES = 10_000_000
@@ -39,19 +40,38 @@ class GitTree(Tree):
     def __init__(self, revision: str, cwd: Path | None = None):
         self.cwd = cwd
         self.entries = {}
-        for line in git("ls-tree", "-r", "-z", "--end-of-options", revision, cwd=cwd).split(b"\0"):
+        self.sizes = {}
+        self.reader = None
+        for line in git("ls-tree", "-r", "-l", "-z", "--end-of-options", revision, cwd=cwd).split(b"\0"):
             if line:
-                meta, path = line.split(b"\t", 1)
-                mode, kind, sha = meta.decode().split()
-                self.entries[path.decode("utf-8", "replace")] = f"{mode} {kind} {sha}"
+                meta, name = line.split(b"\t", 1)
+                mode, kind, sha, size = meta.decode().split()
+                path = name.decode("utf-8", "replace")
+                self.entries[path] = f"{mode} {kind} {sha}"
+                self.sizes[path] = size
 
     def read(self, path: str) -> bytes:
         _, kind, sha = self.entries[path].split()
         if kind != "blob":
             raise ValueError(f"{path} is a {kind}, not a file")
-        if int(git("cat-file", "-s", sha, cwd=self.cwd)) > MAX_FILE_BYTES:
+        if int(self.sizes[path]) > MAX_FILE_BYTES:
             raise ValueError(f"{path} is larger than {MAX_FILE_BYTES} bytes")
-        return git("cat-file", "blob", sha, cwd=self.cwd)
+        # One process for all files. A new one for each file makes the gates take many seconds.
+        if self.reader is None:
+            self.reader = subprocess.Popen(
+                ["git", "cat-file", "--batch"], cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE
+            )
+            weakref.finalize(self, stop, self.reader)
+        self.reader.stdin.write(f"{sha}\n".encode())
+        self.reader.stdin.flush()
+        size = int(self.reader.stdout.readline().split()[2])
+        return self.reader.stdout.read(size + 1)[:-1]
+
+
+def stop(process: subprocess.Popen) -> None:
+    process.stdin.close()
+    process.wait()
+    process.stdout.close()
 
 
 class DiskTree(Tree):
