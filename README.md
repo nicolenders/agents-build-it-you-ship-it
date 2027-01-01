@@ -5,7 +5,7 @@ This repository is a small software factory. Twelve GitHub Copilot agents each d
 > **An instruction is a request, a gate is a decision.**
 > "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
 
-**Current state: phase 6 of 8.** The product runs on your computer with one command. Eleven of twelve requirements are built, and their user tests run in a browser in every pull request. The infrastructure for Azure is described and checked, but nobody has deployed it. The status report and the guides come next, see the [roadmap](#roadmap).
+**Current state: phase 7 of 8.** The product runs on your computer with one command. Eleven of twelve requirements are built, and their user tests run in a browser in every pull request. The infrastructure for Azure is described and checked, but nobody has deployed it. The dress rehearsal of the demo comes next, see the [roadmap](#roadmap).
 
 ![The page of the key figure "People trained" with a bar chart, a table and the form to record a result](docs/images/key-figure.png)
 
@@ -52,7 +52,10 @@ Merging is the approval. What is on `main` is approved, and what is not on `main
 | Brand | Colours, type and shape as data, with tested contrast | [`brand/`](brand/README.md) |
 | Product | The application that the factory builds | [`src/`](src/README.md) |
 | Infrastructure | Bicep for Microsoft Azure | [`infra/`](infra/README.md), not deployed yet |
+| Status report | Five pages for your slides, built from the repository | [`reports/`](reports/README.md) |
 | Releases | Release notes in two languages, a container image and a software bill of materials, started by a person | [`docs/releases/`](docs/releases/README.md) |
+| Documentation | Guides for admins, developers and users, the last one in English and German | [`docs/`](docs/README.md) |
+| Integrations | How to let an agent read tickets from Jira or Azure DevOps. Nothing is connected. | [`docs/integrations/`](docs/integrations/README.md) |
 
 ### The twelve agents
 
@@ -85,12 +88,12 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 - **Try to cheat.** Change a word in an approved user test, or sign in as a contributor and send a value straight to the API. The gate and the API both say no.
 - **Ask a line of code why it exists.** The comment `REQ-007` leads from the [form](src/web/src/pages/KeyFigurePage.tsx) to the [requirement](spec/requirements/REQ-007-record-kpi-result/requirement.md), its scenarios, the [tests](src/e2e/steps/key-figures.ts) and the [reviews](spec/requirements/REQ-007-record-kpi-result/reviews).
 - **Break the rollback.** Rename a database column in a migration. The pipeline starts the version before with the new database, and you see on the same day that there is no way back.
+- **Get a status report without a meeting.** Two scripts read the repository and build five pages in the size of a slide. The project lead agent only adds the assessment. Each number names its source, and missing data is shown as "no data". Here is an [example](reports/README.md).
 - **Turn a wish into a requirement.** Open this repository in VS Code or on github.com, choose `requirements-engineer` and tell it what you need. It asks questions before it writes anything. See [first run](#first-run-with-an-agent).
 - **Follow one feature.** [`REQ-007`](spec/requirements/REQ-007-record-kpi-result/requirement.md) has a requirement, [user tests](spec/requirements/REQ-007-record-kpi-result/acceptance.feature), [mockups](spec/requirements/REQ-007-record-kpi-result/mockups) and a [click dummy](spec/requirements/REQ-007-record-kpi-result/click-dummy/record-result.html) that you can download and open in a browser. [`STATUS.md`](spec/STATUS.md) shows where each requirement stands.
 - **Find the hidden mistake.** The click dummy contains one intentional accessibility problem. Ask `accessibility-specialist` to review it.
 - **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
 - **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
-
 - **Take the gates.** They are small Python functions with a good and a bad test case each. They check who may change which folder, protect approved user tests and link code to requirements. [`GATES.md`](docs/factory/GATES.md) explains each one, and [`LIMITS.md`](docs/factory/LIMITS.md) says what they cannot do.
 
 **When the factory is complete**
@@ -98,7 +101,6 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 - **Send a wish down the line.** Follow one sentence from the requirement to the running feature, with a stop after every station.
 - **Read a release note and follow it back.** From the published version through the test and the decision to the wish. The [notes](docs/releases/0.1.0.en.md) exist, the first release does not.
 - **See who else is affected.** Add one field, and read which other agents should look at the change and why.
-- **Get a status report without a meeting.** The project lead agent reads the repository and builds pages for your slides. Missing data is shown as "no data".
 - **Swap the product.** Keep the agents and gates, replace `spec/`, `brand/` and `src/`, and build something else.
 
 ## Quick start
@@ -153,8 +155,8 @@ Each phase is one pull request, approved by a person.
 | 3 | Twelve agents, skills and handovers | done |
 | 4 | Requirements, user tests, architecture decisions, mockup and click dummy | done |
 | 5 | The product with API, database and web frontend, started with one command | done |
-| 6 | Infrastructure, pipelines and release workflow | this version |
-| 7 | Status report, documentation, guides for Jira and Azure DevOps | planned |
+| 6 | Infrastructure, pipelines and release workflow | done |
+| 7 | Status report, documentation, guides for Jira and Azure DevOps | this version |
 | 8 | Dress rehearsal of the complete demo | planned |
 
 ## Technology

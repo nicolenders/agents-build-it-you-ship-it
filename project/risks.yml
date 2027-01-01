@@ -1,0 +1,35 @@
+# Probability and impact: low, medium or high. Leave out what nobody has decided, the report
+# then shows "no data". The owner is a role, never an assessment of a person.
+origin: setup-example
+risks:
+  - id: R-01
+    title: Nobody can sign in to production
+    probability: high
+    impact: high
+    measure: Build the sign-in from ADR-003 before the first deployment
+    owner: software-architect
+  - id: R-02
+    title: Copilot changes before the demo
+    probability: high
+    impact: medium
+    measure: Rehearse with the current version and keep a recording
+    owner: maintainer
+    due: '2027-01-29'
+  - id: R-03
+    title: The Azure files fail at the first deployment
+    probability: medium
+    impact: medium
+    measure: Run what-if in a test subscription
+    owner: devops-engineer
+  - id: R-04
+    title: One person reviews and merges alone
+    probability: medium
+    impact: high
+    measure: Invite a second reviewer as soon as more people join
+    owner: maintainer
+  - id: R-05
+    title: The application has barriers that no tool finds
+    probability: medium
+    impact: medium
+    measure: Test with a screen reader and in other browsers
+    owner: accessibility-specialist

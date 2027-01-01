@@ -1,0 +1,32 @@
+agent: human
+requirement: null
+summary: >-
+  Phase 7 of the setup: status report with five pages, documentation for admins, developers
+  and users, guides for Jira and Azure DevOps, and a script that compares requirements with
+  exported tickets. Prepared with Claude Code, not by the agents of this repository. The
+  example report is marked as setup-example.
+changed:
+  - reports/**
+  - project/**
+  - docs/**
+  - factory/**
+  - .github/skills/**
+  - README.md
+assumptions:
+  - The repository leads and a tool only shows the link (mode A).
+  - The dates in project/plan.yml are examples until the maintainer changes them.
+open_questions:
+  - Do both guides work with a real account?
+impact:
+  - agent: project-lead
+    reason: The scripts for the status report exist now, and the skill names them
+    urgency: now
+  - agent: requirements-engineer
+    reason: The skill explains what to do with a wish from a ticket
+    urgency: next
+  - agent: security-specialist
+    reason: The gate allows five reading tools of other servers
+    urgency: next
+next_step:
+  agent: human
+  proposal: Check the risks, open points and dates in project/, then merge

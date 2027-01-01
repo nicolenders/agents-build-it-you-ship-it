@@ -1,11 +1,11 @@
 # Documentation
 
-| Folder | Content | Planned |
+| Folder | Content | State |
 |---|---|---|
 | [`adr/`](adr) | Architecture decision records | Available |
-| `admin/` | How to run the product | Phase 7 |
-| [`developer/`](developer/agents.md) | How to use and change the agents. The product follows. | Agents available, product in phase 7 |
-| `user/en/`, `user/de/` | How to use the product, in English and German | Phase 7 |
+| [`admin/`](admin/README.md) | How to run the product | Available |
+| [`developer/`](developer/README.md) | How to change the product and the agents | Available |
+| [`user/en/`](user/en/README.md), [`user/de/`](user/de/README.md) | How to use the product, in English and German | Available |
 | [`releases/`](releases/README.md) | Release notes per version, in English and German | Available |
-| `integrations/` | Guides for Jira and Azure DevOps | Phase 7 |
+| [`integrations/`](integrations/README.md) | Guides for Jira and Azure DevOps | Available, not tested with an account |
 | [`factory/`](factory/GATES.md) | Setup, gates and limits. The demo runbook follows. | Available, runbook in phase 8 |

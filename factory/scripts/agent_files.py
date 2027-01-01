@@ -20,6 +20,14 @@ HEADINGS = [
 # 'agent' starts other agents and '*' includes it, so neither is allowed.
 # 'request_agent_handoff' only offers a choice that a person has to confirm.
 TOOLS = {"read", "search", "edit", "execute", "web", "request_agent_handoff"}
+# Tools of other servers, as described in docs/integrations. They only read. A person adds more.
+TOOLS |= {
+    "jira/getAccessibleAtlassianResources",
+    "jira/getJiraIssue",
+    "jira/searchJiraIssuesUsingJql",
+    "azure-devops/wit_query",
+    "azure-devops/wit_work_item",
+}
 FIELDS = {"name", "description", "tools", "disable-model-invocation", "handoffs"}
 HANDOFF_FIELDS = {"label", "agent", "prompt", "send"}
 MAX_PROMPT = 30_000

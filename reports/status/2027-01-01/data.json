@@ -1,0 +1,248 @@
+{
+  "date": "2027-01-01",
+  "commit": "aa40421",
+  "previous": null,
+  "version": null,
+  "figures": {
+    "built": {
+      "value": 11,
+      "total": 12,
+      "previous": null,
+      "source": "spec/STATUS.md"
+    },
+    "criteria": {
+      "value": 36,
+      "total": 39,
+      "previous": null,
+      "source": "acceptance.feature"
+    },
+    "released": {
+      "value": 0,
+      "total": 12,
+      "previous": null,
+      "source": "Git tags"
+    },
+    "high_risks": {
+      "value": 3,
+      "total": null,
+      "previous": null,
+      "source": "project/risks.yml"
+    },
+    "open_points": {
+      "value": 4,
+      "total": null,
+      "previous": null,
+      "source": "project/open-points.yml"
+    },
+    "overdue": {
+      "value": 0,
+      "total": null,
+      "previous": null,
+      "source": "project/open-points.yml"
+    }
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "Sign in with a role",
+      "topic": "Access",
+      "state": "built"
+    },
+    {
+      "id": "REQ-002",
+      "title": "Manage activities",
+      "topic": "Activities",
+      "state": "built"
+    },
+    {
+      "id": "REQ-003",
+      "title": "Track milestones of an activity",
+      "topic": "Activities",
+      "state": "built"
+    },
+    {
+      "id": "REQ-004",
+      "title": "Name responsible people",
+      "topic": "Responsibilities",
+      "state": "built"
+    },
+    {
+      "id": "REQ-005",
+      "title": "Switch the language",
+      "topic": "Languages",
+      "state": "built"
+    },
+    {
+      "id": "REQ-006",
+      "title": "Define key figures",
+      "topic": "Key figures",
+      "state": "built"
+    },
+    {
+      "id": "REQ-007",
+      "title": "Record a monthly KPI result",
+      "topic": "Key figures",
+      "state": "built"
+    },
+    {
+      "id": "REQ-008",
+      "title": "See a key figure as a chart",
+      "topic": "Key figures",
+      "state": "built"
+    },
+    {
+      "id": "REQ-009",
+      "title": "Filter the overview",
+      "topic": "Overview",
+      "state": "built"
+    },
+    {
+      "id": "REQ-010",
+      "title": "Describe the results of an activity",
+      "topic": "Activities",
+      "state": "built"
+    },
+    {
+      "id": "REQ-011",
+      "title": "See what's new",
+      "topic": "Languages",
+      "state": "built"
+    },
+    {
+      "id": "REQ-012",
+      "title": "Remove a person who has left",
+      "topic": "Responsibilities",
+      "state": "approved"
+    }
+  ],
+  "plan": {
+    "origin": "setup-example",
+    "phases": [
+      {
+        "name": "Build the factory",
+        "planned": {
+          "start": "2027-01-01",
+          "end": "2027-01-08"
+        },
+        "actual": {
+          "start": "2027-01-01"
+        }
+      },
+      {
+        "name": "Try it with real agents",
+        "planned": {
+          "start": "2027-01-11",
+          "end": "2027-01-22"
+        }
+      },
+      {
+        "name": "Prepare the demo",
+        "planned": {
+          "start": "2027-01-18",
+          "end": "2027-02-03"
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "name": "Product runs locally",
+        "planned": "2027-01-08",
+        "actual": "2027-01-01"
+      },
+      {
+        "name": "First release 0.1.0",
+        "planned": "2027-01-15"
+      },
+      {
+        "name": "Demo rehearsed",
+        "planned": "2027-01-29"
+      }
+    ]
+  },
+  "risks": [
+    {
+      "id": "R-01",
+      "title": "Nobody can sign in to production",
+      "probability": "high",
+      "impact": "high",
+      "measure": "Build the sign-in from ADR-003 before the first deployment",
+      "owner": "software-architect"
+    },
+    {
+      "id": "R-02",
+      "title": "Copilot changes before the demo",
+      "probability": "high",
+      "impact": "medium",
+      "measure": "Rehearse with the current version and keep a recording",
+      "owner": "maintainer",
+      "due": "2027-01-29"
+    },
+    {
+      "id": "R-03",
+      "title": "The Azure files fail at the first deployment",
+      "probability": "medium",
+      "impact": "medium",
+      "measure": "Run what-if in a test subscription",
+      "owner": "devops-engineer"
+    },
+    {
+      "id": "R-04",
+      "title": "One person reviews and merges alone",
+      "probability": "medium",
+      "impact": "high",
+      "measure": "Invite a second reviewer as soon as more people join",
+      "owner": "maintainer"
+    },
+    {
+      "id": "R-05",
+      "title": "The application has barriers that no tool finds",
+      "probability": "medium",
+      "impact": "medium",
+      "measure": "Test with a screen reader and in other browsers",
+      "owner": "accessibility-specialist"
+    }
+  ],
+  "open_points": [
+    {
+      "id": "O-01",
+      "title": "How long may names of people be kept?",
+      "owner": "data protection officer"
+    },
+    {
+      "id": "O-02",
+      "title": "Does the works council have to be involved?",
+      "owner": "maintainer"
+    },
+    {
+      "id": "O-03",
+      "title": "Test the twelve agents with their example tasks",
+      "owner": "maintainer",
+      "due": "2027-01-22"
+    },
+    {
+      "id": "O-04",
+      "title": "Publish version 0.1.0",
+      "owner": "maintainer",
+      "due": "2027-01-15"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "title": "Turn on the ruleset for main?",
+      "owner": "maintainer",
+      "due": "2027-01-15"
+    },
+    {
+      "id": "D-02",
+      "title": "Which Azure region and budget?",
+      "owner": "maintainer"
+    },
+    {
+      "id": "D-03",
+      "title": "Do management figures need a history of corrections?",
+      "owner": "maintainer"
+    }
+  ],
+  "example_data": true
+}
