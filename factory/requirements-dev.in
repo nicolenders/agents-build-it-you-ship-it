@@ -1,3 +1,4 @@
 -r requirements.in
+resvg-py==0.6.0
 pip-audit==2.10.1
 pytest==9.2.0

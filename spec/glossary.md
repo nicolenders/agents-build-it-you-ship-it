@@ -11,3 +11,7 @@
 | Target | Zielwert | The value the activity wants to reach |
 | Accountable person | Verantwortliche Person | The one person who answers for an activity |
 | Contributor | Mitwirkende Person | A person who works on an activity |
+| Lead | Leitung | Role that may change activities and key figures |
+| Contributor (role) | Mitarbeit | Role that may change activities, but not key figures |
+| Viewer | Lesezugriff | Role that may only read |
+| Former member | Ehemaliges Mitglied | Stands in for the name of a person who has left the project |

@@ -10,10 +10,10 @@ The machinery behind the agents. It is separate from the product in `src/`.
 | `limits.yml` | When the work limit warns | Available |
 | `schemas/` | JSON schemas for work records, requirements, ADRs and known findings | Available |
 | `records/` | Work records without a requirement | Available |
-| `known-findings.yml` | Documented exceptions, each with a finding ID | Available, empty |
+| `known-findings.yml` | Documented exceptions, each with a finding ID | Available, one intentional finding |
 | `setup/` | Ruleset for `main` and a script to create it | Available, run by hand |
 | [`evals/`](evals/README.md) | Example tasks that test the agents | Available, run by hand |
-| Script that renders mockups to PNG | Used by the mockup designer | Planned for phase 4 |
+| [`scripts/render_mockups.py`](scripts/render_mockups.py) | Renders the SVG source of mockups to PNG | Available |
 | Script that collects report data | Used by the project lead | Planned for phase 7 |
 
 ## Install
@@ -31,6 +31,7 @@ pip install --require-hashes -r factory/requirements-dev.txt
 ```bash
 python factory/scripts/gates.py all       # all gates, on your last commit
 python factory/scripts/status.py          # regenerate spec/STATUS.md
+python factory/scripts/render_mockups.py REQ-007   # render mockups
 pytest -c factory/pytest.ini              # test the scripts
 ```
 

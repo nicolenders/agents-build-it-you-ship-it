@@ -5,7 +5,7 @@ This repository is a small software factory. Twelve GitHub Copilot agents each d
 > **An instruction is a request, a gate is a decision.**
 > "Please do not change the tests" is a request. A check that blocks the merge is a gate. If a rule matters here, it becomes a gate. If it cannot be enforced, the documentation says so.
 
-**Current state: phase 3 of 8.** The agents, their skills, the shared rules and the gates exist. The requirements and the product do not exist yet. The [roadmap](#roadmap) shows what comes when.
+**Current state: phase 4 of 8.** The agents, the gates, twelve requirements with user tests, four architecture decisions and the design of one feature exist. The product does not exist yet. The [roadmap](#roadmap) shows what comes when.
 
 ## What is a software factory?
 
@@ -79,6 +79,8 @@ The AI Transformation Tracker answers four questions about an internal AI projec
 **Today**
 
 - **Turn a wish into a requirement.** Open this repository in VS Code or on github.com, choose `requirements-engineer` and tell it what you need. It asks questions before it writes anything. See [first run](#first-run-with-an-agent).
+- **Follow one feature.** [`REQ-007`](spec/requirements/REQ-007-record-kpi-result/requirement.md) has a requirement, [user tests](spec/requirements/REQ-007-record-kpi-result/acceptance.feature), [mockups](spec/requirements/REQ-007-record-kpi-result/mockups) and a [click dummy](spec/requirements/REQ-007-record-kpi-result/click-dummy/record-result.html) that you can download and open in a browser. [`STATUS.md`](spec/STATUS.md) shows where each requirement stands.
+- **Find the hidden mistake.** The click dummy contains one intentional accessibility problem. Ask `accessibility-specialist` to review it.
 - **Take the rules.** Copy [`AGENTS.md`](AGENTS.md) into your own repository and change the folders. It works as a starting point for a team that uses several agents.
 - **Catch an inaccessible brand colour.** White text on the primary violet of this demo brand reaches only 3.66:1, and normal text needs 4.5:1. A script calculates this for all colour pairs. See [quick start](#quick-start).
 
@@ -132,8 +134,8 @@ Each phase is one pull request, approved by a person.
 |---|---|---|
 | 1 | Structure, shared rules, brand tokens, licence | done |
 | 2 | Schemas, ownership, impact matrix and gates with their own tests | done |
-| 3 | Twelve agents, skills and handovers | this version |
-| 4 | Requirements, user tests, architecture decisions, mockup and click dummy | planned |
+| 3 | Twelve agents, skills and handovers | done |
+| 4 | Requirements, user tests, architecture decisions, mockup and click dummy | this version |
 | 5 | The product with API, database and web frontend, started with one command | planned |
 | 6 | Infrastructure, pipelines and release workflow | planned |
 | 7 | Status report, documentation, guides for Jira and Azure DevOps | planned |
