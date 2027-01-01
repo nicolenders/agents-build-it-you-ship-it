@@ -3,7 +3,8 @@ requirement: null
 summary: >-
   Phase 3 of the setup: twelve agents, seven skills, example tasks, the gate agent-files,
   issue templates and setup steps for the cloud agent. The ruleset is now made for one
-  person who works alone. Prepared with Claude Code.
+  person who works alone. The gates run with the event pull_request, because GitHub
+  blocks pull_request_target in public repositories. Prepared with Claude Code.
 changed:
   - .github/**
   - AGENTS.md

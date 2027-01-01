@@ -11,7 +11,7 @@ An honest list. These rules are requests, or only partly gates.
 | The "Never" list | This part of an agent file is text. Only the rules that also appear in [GATES.md](GATES.md) are enforced. |
 | Handovers | The Copilot cloud agent ignores `handoffs`. In VS Code, a handover choice does not know whether the pull request is merged, so the next agent is told to check that first. |
 | `agent: human` | An agent that claims to be a person escapes the ownership gate. All other gates still apply. |
-| `ci.yml` | This workflow comes from the pull request itself, so a pull request can change it. No second person has to approve that, so read every change under `.github/` before you merge. |
+| Workflow files | The scripts and the policy of the gates come from `main`, but the workflow files come from the pull request itself. A pull request that changes `.github/workflows/` can therefore switch a gate off and still look green. The ownership gate allows this folder only for `devops-engineer` and people. No second person has to approve, so read every change under `.github/` before you merge. |
 | Names of checks | A new workflow in a pull request could report a check with the name of a gate. The ruleset cannot tell the two apart. Be suspicious of a new workflow you did not ask for. |
 | Traceability | The gate sees that a test names a criterion. It cannot see whether the test proves it. |
 | Same mistake twice | An agent that writes code and test can misunderstand both in the same way. The user test is written earlier and approved by a person, which reduces the risk. |
@@ -21,3 +21,7 @@ An honest list. These rules are requests, or only partly gates.
 | Local agents | An agent in an editor works with the rights of the signed-in person. The limits of the Copilot cloud agent do not apply there. Only the ruleset protects `main`. |
 | Tools | An agent with write access to another system, such as a ticket system, can change it without a pull request. |
 | Work limit | More than three open agent pull requests or more than 400 changed lines cause a warning, not a block. |
+
+## Why not pull_request_target?
+
+With this event, GitHub would take the workflow file from `main` as well. Since December 2, 2026, GitHub blocks it by default in public repositories, because many workflows used it to run foreign code with too many rights ([source](https://blog.github.com/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/)). An admin can allow it again with an Actions policy. This repository keeps the safe default and accepts the limit above.

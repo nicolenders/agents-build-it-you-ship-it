@@ -17,7 +17,7 @@ The agent files have to be on the default branch to be available on github.com (
 
 ## 2. Check that the gates run
 
-Open a pull request and wait until all checks have run once. The workflow for the gates comes from `main`, so a new gate runs only after the change that adds it is merged.
+Open a pull request and wait until all checks have run once. The scripts of the gates come from `main`, so a new gate works only after the change that adds it is merged.
 
 ## 3. Protect main
 
