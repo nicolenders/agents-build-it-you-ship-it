@@ -22,16 +22,16 @@
       "parameters": {
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
-          { "context": "build and test" },
-          { "context": "security" },
-          { "context": "gate / work-record" },
-          { "context": "gate / ownership" },
-          { "context": "gate / protected-tests" },
-          { "context": "gate / traceability" },
-          { "context": "gate / spec-status" },
-          { "context": "gate / mockup" },
-          { "context": "gate / languages" },
-          { "context": "gate / accessibility" }
+          { "context": "build and test", "integration_id": 15368 },
+          { "context": "security", "integration_id": 15368 },
+          { "context": "gate / work-record", "integration_id": 15368 },
+          { "context": "gate / ownership", "integration_id": 15368 },
+          { "context": "gate / protected-tests", "integration_id": 15368 },
+          { "context": "gate / traceability", "integration_id": 15368 },
+          { "context": "gate / spec-status", "integration_id": 15368 },
+          { "context": "gate / mockup", "integration_id": 15368 },
+          { "context": "gate / languages", "integration_id": 15368 },
+          { "context": "gate / accessibility", "integration_id": 15368 }
         ]
       }
     }

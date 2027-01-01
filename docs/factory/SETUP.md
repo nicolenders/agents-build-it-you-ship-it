@@ -29,7 +29,7 @@ The script shows the ruleset and asks before it creates it. It uses [`ruleset.js
 | Code owner review | required |
 | Approval after the last push | required, old approvals are dismissed |
 | Open review threads | have to be resolved |
-| Required checks | `build and test`, `security` and the eight `gate / ...` checks |
+| Required checks | `build and test`, `security` and the eight `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
 | Branch up to date with `main` | required |
 | Force push and deletion | blocked |
 | Bypass | nobody |
