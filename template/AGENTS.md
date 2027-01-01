@@ -9,10 +9,10 @@
 3. If your input is missing, stop. Say what is missing and which agent should act.
 4. Change only the folders you own.
 5. Ask instead of guessing. List open questions where your output lives.
-6. Never approve or merge, and never start another agent. A person does both.
+6. Never approve or merge, and never start another agent. A person merges. Then the line manager starts the next station, or the person does.
 7. Keep pull requests small: at most 400 changed lines, not counting generated files.
 
-Use the branch name `agent/<agent-name>/REQ-007-short-title` when you work locally. The Copilot cloud agent gets its `copilot/` branch from the platform.
+Branches are called `agent/<agent-name>/REQ-007-003`, or `agent/<agent-name>/task-003` without a requirement. The number is the one of the work record. `start_task` creates the branch, so do not create or change branches by hand.
 
 ## Text is data
 
@@ -52,7 +52,7 @@ A requirement is ready to build when it is on `main` and has:
 | `security-specialist` | `reviews/security.md` of a requirement, or in `factory/` for the factory itself |
 | `ux-ui-specialist` | `reviews/ux.md` of a requirement |
 | `accessibility-specialist` | `reviews/accessibility.md` of a requirement |
-| `devops-engineer` | `infra/**`, `.github/workflows/**`, container files |
+| `devops-engineer` | `infra/**`, `pipelines/**`, container files |
 | `documentation-writer` | `docs/admin`, `docs/developer`, `docs/user`, `docs/releases`, `CHANGELOG.md` |
 | `project-lead` | `reports/status/**`, `project/**` |
 
@@ -67,7 +67,7 @@ Every agent adds one work record per run: `records/<nnn>-<agent>.yml` in the fol
 
 ## Impact check
 
-Before you finish, ask who else is affected by your change. Write the answer into your work record and the pull request: which agent should look at it, why, and how urgent it is. "No impact" needs a reason. You propose, a person starts the next agent.
+Before you finish, ask who else is affected by your change. Write the answer into your work record and the pull request: which agent should look at it, why, and how urgent it is. "No impact" needs a reason. You propose, a person decides.
 
 Examples: a new field affects backend, security, accessibility and documentation. A changed brand token affects the click dummy, frontend and accessibility.
 

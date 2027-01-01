@@ -6,11 +6,11 @@ For people who change the product or the factory. Start with the [main README](.
 |---|---|
 | Start, change and test the product | [`src/README.md`](../../src/README.md) |
 | Understand why it is built like this | [Decisions](../adr) |
-| Use or change an agent | [Agents for developers](agents.md) |
+| Use an agent | [README](../../README.md#work-with-the-factory) |
 | Know why a check is red | [Gates](../factory/GATES.md) |
 | Run the gates on my computer | [`factory/README.md`](../../factory/README.md) |
 | Change the infrastructure or publish a version | [`infra/README.md`](../../infra/README.md), [releases](../releases/README.md) |
-| Read requirements from Jira or Azure DevOps | [Integrations](../integrations/README.md) |
+| Link requirements with Azure Boards | [Work items](../factory/WORK-ITEMS.md) |
 
 ## The proposed structure of the product
 
@@ -40,7 +40,7 @@ You get the sentence in the requirement, the scenario, the tests and the code. I
 1. Check that the requirement is on `main` and ready, see the [definition of ready](../../AGENTS.md#definition-of-ready).
 2. Create a branch. Write the test first, and remove `@pending` from the scenario that you build.
 3. Change texts in `src/web/src/locales/en.json` and `de.json` together. The gate `languages` compares the keys.
-4. Write a work record, for a person with `agent: human`. Copy the form from the skill [`work-record`](../../.github/skills/work-record/SKILL.md).
+4. Write a work record, for a person with `agent: human`. The form is in the [schema](../../factory/schemas/work-record.schema.json), and every older record is an example.
 5. Commit, then run the checks:
 
    ```bash
@@ -48,11 +48,11 @@ You get the sentence in the requirement, the scenario, the tests and the code. I
    python factory/scripts/gates.py all
    ```
 
-6. Open one pull request. The comment below it shows who else may be affected.
+6. Open one pull request. The summary of the pipeline run shows who else may be affected.
 
 ## Rules that are easy to miss
 
 - Errors leave the API as a code, such as `month.future`. The web application has the text in both languages.
 - Permissions belong into the API. Hiding a button is only convenience.
 - Colours come from [`brand/tokens.json`](../../brand/README.md). Generate the stylesheet from it, and never copy a value by hand.
-- A migration must let the version before keep running, otherwise `backup and rollback` fails. Remove a column one version after the code that uses it.
+- A migration must let the version before keep running, otherwise the step that goes back to the version before fails. Remove a column one version after the code that uses it.

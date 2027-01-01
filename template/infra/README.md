@@ -1,6 +1,6 @@
 # Infrastructure
 
-Bicep files for Microsoft Azure, as a starting point. **Nobody has deployed them yet**, and your software architect may decide for something else. They build and lint without warnings, and that is all that has been checked. No workflow deploys anything: a person starts every deployment.
+Bicep files for Microsoft Azure, as a starting point. **Nobody has deployed them yet**, and your software architect may decide for something else. They build and lint without warnings, and that is all that has been checked. No pipeline deploys anything: a person starts every deployment.
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,7 @@ flowchart LR
         A -- logs --> L[Log Analytics]
         A -- traces --> I[Application Insights]
     end
-    R[GitHub Container Registry] -- image --> A
+    R[Your container registry] -- image --> A
 ```
 
 | Path | Content |
@@ -23,14 +23,14 @@ flowchart LR
 | [`main.bicepparam`](main.bicepparam) | Example values. Copy it for each environment. |
 | [`modules/`](modules) | Network, monitoring, database and application |
 | [`scripts/sbom.sh`](scripts/sbom.sh) | Writes the software bill of materials |
-| [`tests/`](tests) | Validation, backup and rollback. All of them run in CI, the last two as soon as there is a product. |
+| [`tests/`](tests) | Validation, backup and rollback. All of them run in the pipeline, the last two as soon as there is a product. |
 
 They expect an application that follows [`src/README.md`](../src/README.md#what-the-application-has-to-do). Let the agent `software-architect` check the choice against [`constraints.md`](../spec/constraints.md) and record it as an ADR before anybody deploys.
 
 ## Before you deploy
 
 - **Decide how people sign in.** `publicAccess` is off until you have built and tested it.
-- **The image has to exist.** The [release workflow](../docs/releases/README.md#publish) creates it. The package has to be public, or the Container App needs access to the registry.
+- **The image has to exist.** The [release pipeline](../docs/releases/README.md#publish) builds it, and you push it to a registry. The Container App needs access to this registry.
 - **It costs money.** At least one container and the database run all the time. Use the [pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 - You need the Azure CLI with Bicep, and the right to create resources in the resource group.
 
@@ -46,14 +46,14 @@ az deployment group create  --resource-group rg-product-test --parameters infra/
 
 Read the output of `what-if` before you go on. It shows what would be created, changed or deleted.
 
-To deploy from a pipeline later, use OIDC federation (workload identity federation) with `azure/login` instead of a stored secret, and a GitHub environment with a required reviewer.
+To deploy from a pipeline later, use a service connection with workload identity federation instead of a stored secret, and an environment in Azure Pipelines with a required approval.
 
 ## Go back to an older version
 
-Deploy the older image again. Its digest is at the end of its release notes on GitHub.
+Deploy the older image again. Your registry shows its digest.
 
 ```bash
-az containerapp update --name ca-SHORT_NAME --resource-group rg-product-test --image ghcr.io/OWNER/NAME@sha256:...
+az containerapp update --name ca-SHORT_NAME --resource-group rg-product-test --image YOUR_REGISTRY.azurecr.io/product@sha256:...
 ```
 
 The database stays as it is. [`tests/rollback.sh`](tests/rollback.sh) starts the version before with the new database in every pull request. It sees only what the health check and [`tests/product.sh`](tests/product.sh) look at, so fill in that file.
@@ -61,7 +61,7 @@ The database stays as it is. [`tests/rollback.sh`](tests/rollback.sh) starts the
 On your own computer, the same works with `APP_IMAGE`:
 
 ```bash
-APP_IMAGE=ghcr.io/OWNER/NAME:0.1.0 docker compose up --no-build --wait
+APP_IMAGE=YOUR_REGISTRY.azurecr.io/product:0.1.0 docker compose up --no-build --wait
 ```
 
 ## Backup and restore

@@ -51,4 +51,12 @@ It runs every scenario in `spec/requirements/` that does not carry the tag `@pen
 
 ## Another stack
 
-See [START.md](../docs/factory/START.md#use-another-stack).
+The stack is a proposal. Most of the factory does not know it. If your software architect decides for something else, a person changes these places:
+
+| Place | What it assumes |
+|---|---|
+| `backend-developer`, `frontend-developer` and `devops-engineer` in the repository of the factory | C#, PostgreSQL, React, TypeScript, Bicep. Publish the agents again afterwards. |
+| `CODE`, `NOT_CODE`, `TEST_FILES` and `LOCALES` in [`gates.py`](../factory/scripts/gates.py) | Where code, tests and texts are |
+| [`ownership.yml`](../factory/ownership.yml), [`impact-matrix.yml`](../factory/impact-matrix.yml) and the table in [`AGENTS.md`](../AGENTS.md#folder-ownership) | Folders |
+| [`pull-request.yml`](../pipelines/pull-request.yml) | Commands to build and test |
+| [`compose.yaml`](../compose.yaml), [`infra/`](../infra/README.md) | PostgreSQL, Azure Container Apps |

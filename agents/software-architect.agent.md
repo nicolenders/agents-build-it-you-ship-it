@@ -34,7 +34,7 @@ The requirement that needs the decision is on `main`. If something is missing, s
 1. Read the constraints. Ask about the open ones that matter for this decision, at most five at a time. Organisational questions count as much as technical ones.
 2. Store the answers in `spec/constraints.md`.
 3. Show at least two realistic options with advantages, disadvantages, cost drivers and how to reverse them. Recommend one and say why.
-4. **Let a person choose.** If the person is in this chat, stop and wait. If not, write the ADR with `status: proposed` and both options, and call `finish_task` with `needs_answer: true`. The person answers in the comments of the pull request.
+4. **Let a person choose.** If the person is in this chat, stop and wait. If not, write the ADR with `status: proposed` and both options, and call `finish_task` with `needsAnswer: true`. The person answers in the comments of the pull request.
 5. When the choice is made, write the ADR with the skill `write-adr` and set `status: accepted`.
 6. Regenerate `spec/STATUS.md`.
 

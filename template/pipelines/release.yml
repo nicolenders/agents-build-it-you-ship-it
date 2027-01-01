@@ -1,0 +1,74 @@
+# Builds a version that a person can publish. Only a person starts it: Pipelines > Release > Run pipeline.
+# It deploys nothing and creates no tag, so it needs no right to write anywhere.
+trigger: none
+pr: none
+
+parameters:
+- name: version
+  displayName: Version without v, such as 0.1.0. Its release notes have to be on main.
+  type: string
+
+pool:
+  vmImage: ubuntu-24.04
+
+variables:
+  # Reaches the scripts only as an environment variable, never as part of a command.
+  VERSION: ${{ parameters.version }}
+
+jobs:
+- job: release
+  displayName: Build the version
+  timeoutInMinutes: 30
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchTags: true
+  - bash: |
+      echo "##vso[task.logissue type=error]Start the release from main. What is not on main is not approved."
+      exit 1
+    displayName: Only from main
+    condition: ne(variables['Build.SourceBranch'], 'refs/heads/main')
+  - task: UsePythonVersion@0
+    inputs: { versionSpec: '3.13' }
+  - bash: |
+      set -euo pipefail
+      python -m venv .venv
+      .venv/bin/pip install --quiet --require-hashes -r factory/requirements.txt
+      .venv/bin/python factory/scripts/release.py "$VERSION"
+    displayName: Check version, release notes and changelog
+  - bash: |
+      set -euo pipefail
+      passed="$(curl --silent --show-error --fail --header "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+        "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_apis/build/builds?branchName=refs/heads/main&statusFilter=completed&resultFilter=succeeded&\$top=200&api-version=7.1" |
+        jq --arg commit "$BUILD_SOURCEVERSION" --arg self "$SYSTEM_DEFINITIONID" --arg repository "$BUILD_REPOSITORY_ID" \
+          '[.value[] | select(.sourceVersion == $commit and .repository.id == $repository and (.definition.id | tostring) != $self)] | length')"
+      [ "$passed" -gt 0 ] || { echo "The checks have not passed for this commit on main."; exit 1; }
+    displayName: Check that all tests have passed for this commit
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+  - bash: |
+      set -euo pipefail
+      output="$BUILD_ARTIFACTSTAGINGDIRECTORY"
+      docker build --file src/Dockerfile --tag "product:$VERSION" \
+        --label "org.opencontainers.image.revision=$BUILD_SOURCEVERSION" \
+        --label "org.opencontainers.image.version=$VERSION" .
+      docker save "product:$VERSION" | gzip > "$output/product-$VERSION.tar.gz"
+      infra/scripts/sbom.sh "product:$VERSION" "$output"
+      cp "docs/releases/$VERSION.en.md" "docs/releases/$VERSION.de.md" "$output/"
+      (cd "$output" && sha256sum -- * > checksums.txt)
+      {
+        echo "# Version $VERSION is built"
+        echo
+        echo "Nothing is published yet. Create the tag on your computer if you accept this version:"
+        echo
+        echo '```bash'
+        echo "git fetch origin && git tag v$VERSION $BUILD_SOURCEVERSION && git push origin v$VERSION"
+        echo '```'
+        echo
+        echo "The next pull request of an agent updates spec/STATUS.md, because the state comes from the tag."
+      } > "$AGENT_TEMPDIRECTORY/summary.md"
+      echo "##vso[task.uploadsummary]$AGENT_TEMPDIRECTORY/summary.md"
+    displayName: Build the image and the software bill of materials
+  - publish: $(Build.ArtifactStagingDirectory)
+    artifact: release
+    displayName: Keep the image, the notes and the checksums

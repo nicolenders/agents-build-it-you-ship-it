@@ -1,6 +1,8 @@
 # Factory
 
-The machinery behind the agents. It is separate from the product in `src/`.
+The rules and scripts that the agents have to follow. They are separate from the product in `src/`.
+
+The agents themselves are not in this repository. Their prompts, skills and deployment are in the repository of the factory, in the branch `software-factory-on-msfoundry`. If you change `ownership.yml` or the schemas here, compare them with that branch, because the agents bring a copy of the ownership rules with them.
 
 | Path | Content | State |
 |---|---|---|
@@ -11,11 +13,9 @@ The machinery behind the agents. It is separate from the product in `src/`.
 | `schemas/` | JSON schemas for work records, requirements, ADRs, known findings and project data | Available |
 | `records/` | Work records without a requirement | Empty |
 | `known-findings.yml` | Documented exceptions, each with a finding ID | Empty |
-| `setup/` | Ruleset for `main` and a script to create it, and the script that [starts a project](../docs/factory/START.md) | Available, run by hand |
-| [`evals/`](evals/README.md) | Example tasks that test the agents | Available, run by hand |
 | [`scripts/render_mockups.py`](scripts/render_mockups.py) | Renders the SVG source of mockups to PNG | Available |
 | `scripts/report_data.py`, `report.py`, `export_report.mjs` | Collect the data of a [status report](../reports/README.md), build its pages and export them as PNG | Available |
-| `scripts/ticket_check.py` | Compares requirements with [exported tickets](../docs/integrations/README.md#find-differences) | Available, run by hand |
+| `scripts/ticket_check.py` | Compares requirements with [exported work items](../docs/factory/WORK-ITEMS.md#find-differences) | Available, run by hand |
 
 ## Install
 

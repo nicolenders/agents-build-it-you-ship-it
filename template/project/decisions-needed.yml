@@ -1,7 +1,7 @@
 # Decisions that only a person can make. Set "done" to the date when they are made.
 decisions:
   - id: D-01
-    title: Turn on the ruleset for main?
+    title: Who approves pull requests when the first person is away?
     owner: maintainer
   - id: D-02
     title: Is the proposed technology right for us?

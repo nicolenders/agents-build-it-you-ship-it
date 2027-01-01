@@ -1,0 +1,163 @@
+# Checks every pull request and every new state of main. A branch policy on main starts it.
+#
+# The scripts and the policy of the gates come from main, so a pull request cannot loosen the
+# rule it is measured against. This file itself comes from the pull request. Look at every
+# change in pipelines/ before you merge, see docs/factory/LIMITS.md.
+#
+# Steps for a part of the product are skipped until this part exists, see src/README.md.
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-24.04
+
+variables:
+  BICEP_VERSION: 0.50.24
+  BICEP_SHA256: 241465bd948977a5ce272127d330ced921c21a99018302440cf4d3118f8313da
+
+jobs:
+- job: gates
+  displayName: Gates
+  condition: eq(variables['Build.Reason'], 'PullRequest')
+  timeoutInMinutes: 10
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchTags: true
+  - task: UsePythonVersion@0
+    inputs: { versionSpec: '3.13' }
+  - bash: |
+      set -euo pipefail
+      # A pull request is checked out as a merge, so the first parent is main.
+      git worktree add --detach "$AGENT_TEMPDIRECTORY/main" HEAD^1
+      python -m venv "$AGENT_TEMPDIRECTORY/venv"
+      "$AGENT_TEMPDIRECTORY/venv/bin/pip" install --quiet --require-hashes -r "$AGENT_TEMPDIRECTORY/main/factory/requirements.txt"
+    displayName: Take the rules from main
+  - bash: |
+      set -euo pipefail
+      python "$AGENT_TEMPDIRECTORY/main/factory/scripts/pr_author.py" > "$AGENT_TEMPDIRECTORY/author"
+      cat "$AGENT_TEMPDIRECTORY/author"
+    displayName: Who opened the pull request
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+  - bash: |
+      set -euo pipefail
+      "$AGENT_TEMPDIRECTORY/venv/bin/python" "$AGENT_TEMPDIRECTORY/main/factory/scripts/gates.py" all \
+        --base HEAD^1 --head HEAD --author "$(cat "$AGENT_TEMPDIRECTORY/author")"
+    displayName: Run the gates
+  - bash: |
+      set -euo pipefail
+      "$AGENT_TEMPDIRECTORY/venv/bin/python" "$AGENT_TEMPDIRECTORY/main/factory/scripts/pr_report.py" \
+        --base HEAD^1 --head HEAD > "$AGENT_TEMPDIRECTORY/impact-report.md"
+      echo "##vso[task.uploadsummary]$AGENT_TEMPDIRECTORY/impact-report.md"
+    displayName: Write the impact report
+    condition: succeededOrFailed()
+
+# The jobs below run the code of the pull request. They get no token and no secret.
+- job: product
+  displayName: Build and test
+  timeoutInMinutes: 45
+  steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchTags: true
+  - task: UsePythonVersion@0
+    inputs: { versionSpec: '3.13' }
+  - task: UseNode@1
+    inputs: { version: '24.x' }
+  - task: UseDotNet@2
+    inputs: { packageType: sdk, version: '10.0.x' }
+  - bash: |
+      set -euo pipefail
+      python -m venv .venv
+      .venv/bin/pip install --quiet --require-hashes -r factory/requirements-dev.txt
+      .venv/bin/python -m pytest -c factory/pytest.ini
+      .venv/bin/python factory/scripts/release.py
+    displayName: Test the scripts of the factory and check all release notes
+  - bash: |
+      set -euo pipefail
+      if ! compgen -G "src/api/*.slnx" > /dev/null; then echo "SKIPPED: there is no src/api/*.slnx yet."; exit 0; fi
+      cd src/api
+      dotnet restore ./*.slnx --locked-mode
+      dotnet test --solution ./*.slnx --no-restore
+    displayName: Test the API against a real PostgreSQL
+  - bash: |
+      set -euo pipefail
+      if [ ! -f src/web/package.json ]; then echo "SKIPPED: there is no src/web/package.json yet."; exit 0; fi
+      cd src/web
+      npm ci
+      npm run build
+      npm run lint
+      npm test
+    displayName: Check, test and build the frontend
+  - bash: |
+      set -euo pipefail
+      if [ -f src/Dockerfile ]; then docker compose up --build --wait; else echo "There is no src/Dockerfile yet."; fi
+      cd src/e2e
+      npm ci
+      npx playwright install --with-deps chromium
+      npm run check
+      npm test
+    displayName: Run the user tests in a browser
+  - bash: if [ -f src/Dockerfile ]; then docker compose logs app; fi
+    displayName: Show the log of the application
+    condition: failed()
+  - bash: |
+      set -euo pipefail
+      if [ ! -f src/Dockerfile ]; then echo "SKIPPED: there is no src/Dockerfile yet."; exit 0; fi
+      docker compose down --volumes
+      docker build --quiet --file src/Dockerfile --tag product .
+      infra/tests/backup-restore.sh
+      if git cat-file -e HEAD^1:src/Dockerfile 2> /dev/null; then
+        git worktree add --detach "$AGENT_TEMPDIRECTORY/before" HEAD^1
+        docker build --quiet --file "$AGENT_TEMPDIRECTORY/before/src/Dockerfile" --tag product-before "$AGENT_TEMPDIRECTORY/before"
+        infra/tests/rollback.sh product-before product
+      else
+        echo "SKIPPED: main has no version to go back to yet."
+      fi
+      infra/scripts/sbom.sh product "$AGENT_TEMPDIRECTORY"
+    displayName: Restore a backup and go back to the version before
+
+- job: safety
+  displayName: Security and infrastructure
+  timeoutInMinutes: 20
+  steps:
+  - checkout: self
+    fetchDepth: 0
+  - task: UsePythonVersion@0
+    inputs: { versionSpec: '3.13' }
+  - task: UseNode@1
+    inputs: { version: '24.x' }
+  - task: UseDotNet@2
+    inputs: { packageType: sdk, version: '10.0.x' }
+  - bash: |
+      set -euo pipefail
+      docker run --rm --network none -v "$PWD:/repo:ro" \
+        zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+        git --redact --no-banner /repo
+    displayName: Look for secrets in all commits
+  - bash: |
+      set -euo pipefail
+      python -m venv .venv
+      .venv/bin/pip install --quiet --require-hashes -r factory/requirements-dev.txt
+      .venv/bin/pip-audit --disable-pip -r factory/requirements-dev.txt
+      npm audit --prefix src/e2e
+      if [ -f src/web/package.json ]; then npm audit --prefix src/web; fi
+      # A known vulnerability is an error, also in a package that another package needs.
+      if compgen -G "src/api/*.slnx" > /dev/null; then
+        cd src/api
+        dotnet restore ./*.slnx --locked-mode --force -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=moderate \
+          "-p:WarningsAsErrors=NU1902%3BNU1903%3BNU1904"
+      fi
+    displayName: Look for vulnerable packages
+  - bash: |
+      set -euo pipefail
+      package=azure.bicep.commandline.linux-x64
+      curl --silent --show-error --fail --location --output "$AGENT_TEMPDIRECTORY/bicep.zip" \
+        "https://api.nuget.org/v3-flatcontainer/$package/$BICEP_VERSION/$package.$BICEP_VERSION.nupkg"
+      echo "$BICEP_SHA256  $AGENT_TEMPDIRECTORY/bicep.zip" | sha256sum --check
+      unzip -q "$AGENT_TEMPDIRECTORY/bicep.zip" -d "$AGENT_TEMPDIRECTORY/bicep"
+      chmod +x "$AGENT_TEMPDIRECTORY/bicep/tools/bicep"
+      PATH="$AGENT_TEMPDIRECTORY/bicep/tools:$PATH" infra/tests/validate.sh
+    displayName: Build and lint the infrastructure

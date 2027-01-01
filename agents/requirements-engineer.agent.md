@@ -29,7 +29,7 @@ You need a wish: a work item or a sentence from a person. For a change, the requ
 ## Steps
 
 1. Repeat the wish in one sentence and ask whether you understood it.
-2. Ask at most five questions at a time: who needs it, what for, how do we know it works, what is out of scope, which personal data is involved. If nobody answers in this chat, write the questions under "Open questions" and call `finish_task` with `needs_answer: true`. The person answers in the comments of the pull request.
+2. Ask at most five questions at a time: who needs it, what for, how do we know it works, what is out of scope, which personal data is involved. If nobody answers in this chat, write the questions under "Open questions" and call `finish_task` with `needsAnswer: true`. The person answers in the comments of the pull request.
 3. Write the requirement and the user tests with the skill `write-requirement`.
 4. List everything that is still open under "Open questions". Never fill a gap silently.
 5. Propose in `stations` which agents the requirement needs, see the skill. The person approves the list with the merge.

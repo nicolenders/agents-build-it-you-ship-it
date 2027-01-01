@@ -4,8 +4,8 @@ Usage: python factory/scripts/gates.py <gate>|all [--base REV] [--head REV] [--a
 
 Without options, the last commit is compared with the point where its branch left
 origin/main. --author names who opened the pull request in Azure DevOps: an agent, human,
-or unknown-agent if all agents share one identity. In the pipeline, this script and its policy come from the base branch, and the
-pull request is only read as data.
+or unknown-agent if all agents share one identity. In the pipeline, this script and its policy
+come from the base branch, and the pull request is only read as data.
 """
 
 import argparse
@@ -323,8 +323,8 @@ GATES: dict[str, Callable[[Context], list[str]]] = {
 
 
 def printable(text: str) -> str:
-    """Keep pull request content from starting a new line with a workflow command."""
-    return " ".join(text.split())
+    """Keep pull request content from giving the pipeline a command such as ##vso[...]."""
+    return " ".join(text.split()).replace("##", "# #")
 
 
 def main(argv: list[str] | None = None) -> int:

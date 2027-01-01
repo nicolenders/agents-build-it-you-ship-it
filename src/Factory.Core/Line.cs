@@ -95,7 +95,7 @@ public static class Line
             .Where(a => a != last.Agent && stations.Any(s => s.Agent == a && s.State == StationState.Done)).ToList();
         return back.Count == 0
             ? null
-            : $"'{last.Agent}' asks {string.Join(" and ", back)} to act now. A person decides: send the work back, or go on.";
+            : $"'{last.Agent}' asks {string.Join(" and ", back)} to act now. A person decides: send the work back, or name the station that goes on. Both are start_station.";
     }
 
     private static List<(AgentBranch Branch, StationState State, int? PullRequest)> Active(RequirementFacts facts)

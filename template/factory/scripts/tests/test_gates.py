@@ -127,6 +127,22 @@ def test_ownership_blocks(agent, path):
     assert len(problems) == 1 and path in problems[0]
 
 
+@pytest.mark.parametrize(("author", "agent", "problems"), [
+    (None, "backend-developer", 0),  # on the computer of a person, nobody knows the author
+    ("backend-developer", "backend-developer", 0),
+    ("human", "human", 0),
+    ("unknown-agent", "backend-developer", 0),
+    ("unknown-agent", "human", 1),  # an agent cannot become a person
+    ("backend-developer", "human", 1),
+    ("backend-developer", "requirements-engineer", 1),
+    ("human", "backend-developer", 1),
+])
+def test_ownership_compares_the_record_with_the_author(author, agent, problems):
+    ctx = context(agent, {"spec/STATUS.md": "x"})
+    ctx.author = author
+    assert len(gates.ownership(ctx)) == problems
+
+
 def test_ownership_sees_deletions_and_old_records():
     base = BASE | {f"{REQ}/records/000-human.yml": record()}
     ctx = context("backend-developer", base=base, remove=["docs/adr/004-data-storage.md", f"{REQ}/records/000-human.yml"])
@@ -302,4 +318,4 @@ def test_accessibility_blocks(files, message):
 
 
 def test_output_cannot_start_a_workflow_command():
-    assert "\n" not in gates.printable("a\n::error::b")
+    assert gates.printable("a\n##vso[task.setvariable variable=x]y") == "a # #vso[task.setvariable variable=x]y"
