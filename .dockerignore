@@ -1,0 +1,10 @@
+# Only what src/Dockerfile copies
+*
+!brand/tokens.json
+!src/api
+!src/web
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/TestResults

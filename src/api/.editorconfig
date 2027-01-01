@@ -1,0 +1,10 @@
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+# Minimal API handlers and tests do not need a synchronisation context.
+dotnet_diagnostic.CA2007.severity = none
+# EF Core writes the migrations.
+[**/Migrations/*.cs]
+generated_code = true
+# Test names describe behaviour and use underscores.
+[Tracker.Api.Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

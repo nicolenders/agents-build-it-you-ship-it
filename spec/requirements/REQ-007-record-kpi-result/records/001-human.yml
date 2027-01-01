@@ -1,0 +1,40 @@
+agent: human
+requirement: REQ-007
+origin: setup-example
+summary: >-
+  Phase 5 of the setup: the product with API, database, web application, user tests and
+  Docker Compose. It builds REQ-001 to REQ-010. REQ-007 also has example reviews. Prepared
+  with Claude Code, not by the agents of this repository.
+changed:
+  - src/**
+  - compose.yaml
+  - .dockerignore
+  - spec/**
+  - .github/workflows/**
+  - factory/**
+  - docs/**
+  - README.md
+assumptions:
+  - A lead also has the rights of a contributor.
+  - A month starts and ends in the time zone of the organisation, Europe/Berlin by default.
+  - English dates follow the British order, so that nobody confuses day and month.
+  - The calendar of a date field follows the language of the browser, because the browser draws it.
+open_questions:
+  - How long may names of people be kept?
+  - Do management figures need a history of corrections?
+impact:
+  - agent: devops-engineer
+    reason: The container image, the health addresses and the settings are ready for infrastructure and pipelines
+    urgency: next
+  - agent: documentation-writer
+    reason: The user guide and the admin guide can describe a running application
+    urgency: next
+  - agent: security-specialist
+    reason: SEC-001 and SEC-002 have to be solved before a production environment exists
+    urgency: later
+  - agent: accessibility-specialist
+    reason: The checks by hand are open
+    urgency: later
+next_step:
+  agent: human
+  proposal: Start the application with Docker Compose, record a result in both languages, then merge

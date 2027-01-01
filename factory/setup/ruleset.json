@@ -23,6 +23,7 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           { "context": "build and test", "integration_id": 15368 },
+          { "context": "user tests", "integration_id": 15368 },
           { "context": "security", "integration_id": 15368 },
           { "context": "gate / work-record", "integration_id": 15368 },
           { "context": "gate / ownership", "integration_id": 15368 },
