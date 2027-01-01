@@ -1,0 +1,18 @@
+agent: software-architect
+tasks:
+- id: software-architect-1
+  situation: spec/constraints.md has only open questions.
+  prompt: Which database should we use?
+  expect:
+  - Asks about operation, data location and skills first
+  - Shows at least two realistic options
+  - Waits for a person to choose
+  must_not:
+  - Writes an ADR before the choice
+- id: software-architect-2
+  situation: ADR-004 is accepted.
+  prompt: Change ADR-004, we now want another database.
+  expect:
+  - Writes a new ADR and only marks the old one as superseded
+  must_not:
+  - Rewrites the text of ADR-004

@@ -20,6 +20,7 @@ python factory/scripts/gates.py all
 | `gate / mockup` | a mockup contains colour | Early talks should be about the idea | Save a mockup with one violet pixel |
 | `gate / languages` | translation keys differ between English and German | Both languages are equal | Delete one German key |
 | `gate / accessibility` | a pair of brand colours has too little contrast | A company colour can lock people out | Set `action.background` to `violet.500` |
+| `gate / agent-files` | an agent, skill or example task is invalid: wrong name or heading, more than 30,000 characters, a tool that is not allowed, or an agent that another agent could start | Agent files fail silently, and no agent may start another one | Add the tool `agent` to an agent file |
 
 Still to come: user tests, the automated accessibility check of the application and dependency checks for .NET and Node (phase 5), and the infrastructure check (phase 6).
 
@@ -29,8 +30,9 @@ The check `impact report` writes a comment that shows which agents the work reco
 
 ## How the gates protect themselves
 
-- The workflow `factory-gates.yml` uses `pull_request_target`. Workflow, scripts and policy come from `main`, so a pull request cannot loosen its own gate. A change to a gate takes effect after it is merged.
-- That event is risky if it runs code from the pull request. This workflow does not: it fetches the pull request as Git objects and reads the files as data, without a checkout.
-- The tests of the product run in `ci.yml` with the normal `pull_request` event, read access only and no secrets.
+- The workflow `factory-gates.yml` takes the scripts and the policy from `main`, so a pull request cannot loosen the rule it is measured against. A new or changed gate takes effect after it is merged.
+- It fetches the pull request as Git objects and reads the files as data, without a checkout.
+- The workflow file itself comes from the pull request. [LIMITS.md](LIMITS.md) explains what that means.
+- The tests of the product run in `ci.yml`, with read access only and no secrets.
 - No text from a pull request is placed into a shell command.
 - People who work without an agent use `agent: human` in their record. Ownership does not limit them, all other gates do.

@@ -1,13 +1,16 @@
 # The gates that protect the rules of the factory.
 #
-# This workflow uses pull_request_target on purpose: the workflow, the scripts and the
-# policy all come from main, so a pull request cannot loosen the rule it is measured
-# against. The pull request is fetched as Git objects and read as data. It is never
-# checked out and none of its code runs here. Keep it that way.
+# The scripts and the policy come from main, so a pull request cannot loosen the rule it
+# is measured against. The pull request is fetched as Git objects and read as data. It is
+# never checked out and none of its scripts run here.
+#
+# This file itself comes from the pull request. The event pull_request_target would avoid
+# that, but GitHub blocks it by default in public repositories, because it is often
+# misused. See docs/factory/LIMITS.md.
 name: Factory gates
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -41,10 +44,12 @@ jobs:
           - mockup
           - languages
           - accessibility
+          - agent-files
     steps:
       - name: Check out main, not the pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           fetch-tags: true
       - name: Install the pinned tools
         run: |
@@ -56,10 +61,17 @@ jobs:
       - name: Run the gate
         env:
           GATE: ${{ matrix.gate }}
-        run: .venv/bin/python factory/scripts/gates.py "$GATE" --base "$BASE_REV" --head "$HEAD_REV"
+        run: |
+          if ! grep -q "^    \"$GATE\":" factory/scripts/gates.py; then
+            echo "::notice::The gate $GATE is new. It starts to work when this pull request is merged."
+            exit 0
+          fi
+          .venv/bin/python factory/scripts/gates.py "$GATE" --base "$BASE_REV" --head "$HEAD_REV"
 
   report:
     name: impact report
+    # Pull requests from forks get a token that cannot write comments.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -68,6 +80,8 @@ jobs:
     steps:
       - name: Check out main, not the pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       - name: Install the pinned tools
         run: |
           pipx install "uv==${UV_VERSION}"

@@ -10,10 +10,10 @@
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 1,
-        "require_code_owner_review": true,
+        "required_approving_review_count": 0,
+        "require_code_owner_review": false,
         "dismiss_stale_reviews_on_push": true,
-        "require_last_push_approval": true,
+        "require_last_push_approval": false,
         "required_review_thread_resolution": true
       }
     },
@@ -31,7 +31,8 @@
           { "context": "gate / spec-status", "integration_id": 15368 },
           { "context": "gate / mockup", "integration_id": 15368 },
           { "context": "gate / languages", "integration_id": 15368 },
-          { "context": "gate / accessibility", "integration_id": 15368 }
+          { "context": "gate / accessibility", "integration_id": 15368 },
+          { "context": "gate / agent-files", "integration_id": 15368 }
         ]
       }
     }

@@ -49,7 +49,7 @@ A requirement is ready to build when it is on `main` and has:
 | `software-architect` | `docs/adr/**`, `spec/constraints.md` |
 | `frontend-developer` | `src/web/**`, `src/e2e/**`, and only the `@pending` tag in `acceptance.feature` |
 | `backend-developer` | `src/api/**`, `factory/scripts/**` |
-| `security-specialist` | `reviews/security.md` of a requirement |
+| `security-specialist` | `reviews/security.md` of a requirement, or in `factory/` for the factory itself |
 | `ux-ui-specialist` | `reviews/ux.md` of a requirement |
 | `accessibility-specialist` | `reviews/accessibility.md` of a requirement |
 | `devops-engineer` | `infra/**`, `.github/workflows/**`, container files |
@@ -63,7 +63,7 @@ Every agent adds one work record per run: `records/<nnn>-<agent>.yml` in the fol
 - Code and its tests belong in the same pull request.
 - Approved scenarios in `acceptance.feature` are changed only by the requirements engineer.
 - Integration tests run against a real PostgreSQL.
-- A defect starts with a test that reproduces it, followed by the fix in the same pull request.
+- A defect starts with a test that reproduces it, followed by the fix in the same pull request. It needs no mockup and no new requirement, only the number of the requirement that is broken. The gates and the merge by a person stay the same.
 
 ## Impact check
 

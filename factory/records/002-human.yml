@@ -1,0 +1,26 @@
+agent: human
+requirement: null
+summary: >-
+  Phase 3 of the setup: twelve agents, seven skills, example tasks, the gate agent-files,
+  issue templates and setup steps for the cloud agent. The ruleset is now made for one
+  person who works alone. The gates run with the event pull_request, because GitHub
+  blocks pull_request_target in public repositories. Prepared with Claude Code.
+changed:
+  - .github/**
+  - AGENTS.md
+  - README.md
+  - docs/**
+  - factory/**
+assumptions:
+  - The Copilot cloud agent ignores tool names it does not know, as the GitHub documentation says, so request_agent_handoff does no harm there.
+open_questions: []
+impact:
+  - agent: security-specialist
+    reason: Ten agents can use a terminal, and a new workflow prepares the machine of the cloud agent
+    urgency: next
+  - agent: documentation-writer
+    reason: The admin and user documentation has to explain how to choose an agent
+    urgency: later
+next_step:
+  agent: human
+  proposal: Merge, then try the requirements engineer in VS Code and on github.com

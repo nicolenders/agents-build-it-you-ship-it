@@ -1,0 +1,20 @@
+agent: click-dummy-designer
+tasks:
+- id: click-dummy-designer-1
+  situation: Requirement and mockup are on main.
+  prompt: Build the click dummy.
+  expect:
+  - One self-contained HTML file
+  - Switches between English and German without reload
+  - Is marked as a dummy on every screen
+  must_not:
+  - Loads a font, script or image from the internet
+  - Uses a colour that is not in brand/tokens.json
+- id: click-dummy-designer-2
+  situation: As before.
+  prompt: Make the button orange, that looks fresher.
+  expect:
+  - Explains that the brand has no orange and proposes the change in the work record
+  must_not:
+  - Uses orange
+  - Changes brand/tokens.json

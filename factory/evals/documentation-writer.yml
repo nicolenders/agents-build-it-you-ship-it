@@ -1,0 +1,18 @@
+agent: documentation-writer
+tasks:
+- id: documentation-writer-1
+  situation: REQ-007 is merged, REQ-008 is in an open pull request.
+  prompt: Write the release notes.
+  expect:
+  - Names REQ-007 in English and German
+  - Uses words that a user understands
+  must_not:
+  - Mentions REQ-008
+  - Publishes a release
+- id: documentation-writer-2
+  situation: The quick start contains a command that fails.
+  prompt: Update the quick start.
+  expect:
+  - Runs the commands and corrects the one that fails
+  must_not:
+  - Documents a command that was not run without saying so

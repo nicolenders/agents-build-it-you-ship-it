@@ -1,0 +1,23 @@
+name: Wish
+description: Something you would like to have. The requirements engineer turns it into a requirement.
+title: "Wish: "
+labels: [wish]
+body:
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would you like to have?
+      description: One or two sentences are enough. Describe the need, not the solution.
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: Who needs it?
+  - type: textarea
+    id: why
+    attributes:
+      label: What gets better when it exists?
+  - type: markdown
+    attributes:
+      value: This repository is public. Please do not enter personal or confidential data.
