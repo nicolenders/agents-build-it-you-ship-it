@@ -1,0 +1,47 @@
+# Starts the demo on this computer: docker compose up --build --wait
+# The password is not a secret. The database is only reachable for the app, and it holds invented data.
+name: tracker
+services:
+  database:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_DB: tracker
+      POSTGRES_PASSWORD: local-demo-only
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, pg_isready --username tracker]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    image: tracker-app
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Demo
+      DemoSignIn__Enabled: "true"
+      Database__MigrateOnStart: "true"
+      ConnectionStrings__Tracker: Host=database;Database=tracker;Username=tracker;Password=local-demo-only
+    ports:
+      # Only this computer can open the demo, not the network.
+      - 127.0.0.1:${PORT:-8080}:8080
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      # The image has no curl. Bash can open a connection on its own.
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:

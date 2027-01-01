@@ -30,7 +30,7 @@ The script shows the ruleset and asks before it creates it. It uses [`ruleset.js
 | Setting | Value |
 |---|---|
 | Pull request required | yes, without a required approval |
-| Required checks | `build and test`, `security` and the nine `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
+| Required checks | `build and test`, `user tests`, `security` and the nine `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
 | Branch up to date with `main` | required |
 | Open review threads | have to be resolved |
 | Force push and deletion | blocked |

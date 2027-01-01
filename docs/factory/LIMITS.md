@@ -14,6 +14,7 @@ An honest list. These rules are requests, or only partly gates.
 | Workflow files | The scripts and the policy of the gates come from `main`, but the workflow files come from the pull request itself. A pull request that changes `.github/workflows/` can therefore switch a gate off and still look green. The ownership gate allows this folder only for `devops-engineer` and people. No second person has to approve, so read every change under `.github/` before you merge. |
 | Names of checks | A new workflow in a pull request could report a check with the name of a gate. The ruleset cannot tell the two apart. Be suspicious of a new workflow you did not ask for. |
 | Traceability | The gate sees that a test names a criterion. It cannot see whether the test proves it. |
+| Browsers | The user tests run in Chromium only. Nobody has tested Firefox, Safari or a screen reader. |
 | Same mistake twice | An agent that writes code and test can misunderstand both in the same way. The user test is written earlier and approved by a person, which reduces the risk. |
 | Impact check | The gate sees that there is an answer, not whether it is right. The matrix adds the usual candidates. |
 | Mockups | Only PNG files are checked for colour, not their SVG or HTML source. |

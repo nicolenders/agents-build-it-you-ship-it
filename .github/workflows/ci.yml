@@ -31,6 +31,40 @@ jobs:
           uv pip install --require-hashes -r factory/requirements-dev.txt
       - name: Test the factory scripts
         run: .venv/bin/python -m pytest -c factory/pytest.ini
+      # .NET 10 and Node are part of the runner. global.json and package.json check the version.
+      - name: Test the API against a real PostgreSQL
+        working-directory: src/api
+        run: |
+          dotnet restore Tracker.slnx --locked-mode
+          dotnet test --solution Tracker.slnx --no-restore
+      - name: Check, test and build the frontend
+        working-directory: src/web
+        run: |
+          npm ci
+          npm run build
+          npm run lint
+          npm test
+
+  user-tests:
+    name: user tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the application the way the README says
+        run: docker compose up --build --wait
+      - name: Run the scenarios and the accessibility checks in a browser
+        working-directory: src/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run check
+          npm test
+      - name: Show the log of the application
+        if: failure()
+        run: docker compose logs app
 
   security:
     name: security
@@ -52,3 +86,11 @@ jobs:
           uv venv --python 3.13
           uv pip install --require-hashes -r factory/requirements-dev.txt
           .venv/bin/pip-audit --disable-pip -r factory/requirements-dev.txt
+      - name: Look for vulnerable npm packages
+        run: |
+          npm audit --prefix src/web
+          npm audit --prefix src/e2e
+      - name: Look for vulnerable NuGet packages
+        working-directory: src/api
+        # Directory.Build.props turns a known vulnerability into an error.
+        run: dotnet restore Tracker.slnx --locked-mode --force

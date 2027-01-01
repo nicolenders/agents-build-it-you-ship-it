@@ -10,8 +10,9 @@ python factory/scripts/gates.py all
 
 | Check | Blocks when | Why | Show it failing |
 |---|---|---|---|
-| `build and test` | a test fails | Broken code does not move on | Change an expected value in a test |
-| `security` | a commit contains a secret, or a Python package has a known vulnerability | Both are cheap to find now and expensive later | Commit a made-up token in a local clone and run Gitleaks there. Do not push it. |
+| `build and test` | a test of the factory scripts, the API or the frontend fails, or the API does not match its contract | Broken code does not move on | Change an expected value in a test |
+| `user tests` | a scenario from `spec/` fails in the browser, or axe finds an accessibility problem that is not a [documented finding](../../factory/known-findings.yml) | The user test decides whether a feature works, not the code | Change the text "Result saved" in `en.json` |
+| `security` | a commit contains a secret, or a Python, npm or NuGet package has a known vulnerability | Both are cheap to find now and expensive later | Commit a made-up token in a local clone and run Gitleaks there. Do not push it. |
 | `gate / work-record` | the record is missing or invalid, or the impact check is empty | The next person needs to know what was assumed and who is affected | Open a pull request without a record |
 | `gate / ownership` | an agent changed files outside its folders | A role is more than a sentence in a prompt | Let the record of `backend-developer` come with a change in `src/web/` |
 | `gate / protected-tests` | an approved user test was changed by anybody but the requirements engineer, apart from removing `@pending` | An agent must not move the goal to reach it | Change a word in an `acceptance.feature` |
@@ -22,7 +23,7 @@ python factory/scripts/gates.py all
 | `gate / accessibility` | a pair of brand colours has too little contrast | A company colour can lock people out | Set `action.background` to `violet.500` |
 | `gate / agent-files` | an agent, skill or example task is invalid: wrong name or heading, more than 30,000 characters, a tool that is not allowed, or an agent that another agent could start | Agent files fail silently, and no agent may start another one | Add the tool `agent` to an agent file |
 
-Still to come: user tests, the automated accessibility check of the application and dependency checks for .NET and Node (phase 5), and the infrastructure check (phase 6).
+Still to come: the infrastructure check (phase 6).
 
 ## The impact report
 

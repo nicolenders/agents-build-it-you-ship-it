@@ -1,19 +1,19 @@
 Feature: Name responsible people
 
-  @REQ-004-AC1 @pending
+  @REQ-004-AC1
   Scenario: See who is responsible
     Given I am signed in as a viewer
     When I open the activity "Prompt training"
     Then I see one accountable person
     And I see the contributors
 
-  @REQ-004-AC2 @pending
+  @REQ-004-AC2
   Scenario: Hand over an activity
     Given I am signed in as a contributor
     When I make "Tom Beispiel" accountable for the activity "Prompt training"
     Then the activity "Prompt training" shows "Tom Beispiel" as the accountable person
 
-  @REQ-004-AC3 @pending
+  @REQ-004-AC3
   Scenario: Nobody is accountable
     Given I am signed in as a contributor
     When I save an activity without an accountable person
