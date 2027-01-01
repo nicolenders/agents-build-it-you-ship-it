@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The hosting packages exist only as a preview. Update all Microsoft.Agents.* together. -->
+    <PackageVersion Include="Microsoft.Agents.AI.Foundry" Version="1.29.0-preview.261207.1" />
+    <PackageVersion Include="Microsoft.Agents.AI.Foundry.Hosting.Responses" Version="1.29.0-preview.261207.1" />
+    <PackageVersion Include="Azure.AI.Projects" Version="3.1.0" />
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+  </ItemGroup>
+</Project>

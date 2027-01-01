@@ -1,0 +1,59 @@
+# Which change usually affects which agents. The pull request comment shows these
+# proposals next to the ones from the work record. Nothing is started automatically.
+
+paths:
+  - change: Requirement or user test
+    when:
+      - spec/requirements/*/requirement.md
+      - spec/requirements/*/acceptance.feature
+    affects:
+      frontend-developer: the screens and their tests may have to change
+      backend-developer: the API and its tests may have to change
+      ux-ui-specialist: the flow may have changed
+      project-lead: the plan may have to change
+  - change: Brand token
+    when: [brand/tokens.json]
+    affects:
+      click-dummy-designer: click dummies use these values
+      frontend-developer: the application uses these values
+      accessibility-specialist: contrast may have changed
+  - change: Architecture decision
+    when: [docs/adr/*.md]
+    affects:
+      frontend-developer: the decision may limit the solution
+      backend-developer: the decision may limit the solution
+      devops-engineer: the decision may change infrastructure or pipelines
+  - change: Mockup or click dummy
+    when:
+      - spec/requirements/*/mockups/**
+      - spec/requirements/*/click-dummy/**
+    affects:
+      ux-ui-specialist: the design needs a review
+      accessibility-specialist: the design needs a review
+      frontend-developer: this is the template for the screen
+  - change: API or data model
+    when: [src/api/**]
+    affects:
+      frontend-developer: the contract may have changed
+      security-specialist: permissions or stored data may have changed
+      documentation-writer: admin or developer documentation may be outdated
+  - change: User interface
+    when: [src/web/**]
+    affects:
+      ux-ui-specialist: wording or flow may have changed
+      accessibility-specialist: keyboard, focus or contrast may have changed
+      documentation-writer: the user guide may be outdated
+  - change: Infrastructure or pipeline
+    when: [infra/**, pipelines/**]
+    affects:
+      security-specialist: permissions, secrets or network access may have changed
+      documentation-writer: the admin documentation may be outdated
+
+# Paths cannot show these changes. Each agent has to think of them itself.
+judgement:
+  - change: New field
+    affects: [backend-developer, security-specialist, accessibility-specialist, documentation-writer]
+  - change: New service
+    affects: [software-architect, security-specialist, devops-engineer, documentation-writer]
+  - change: Changed acceptance criterion
+    affects: [frontend-developer, backend-developer, ux-ui-specialist, project-lead]

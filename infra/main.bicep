@@ -1,87 +1,86 @@
-// The product on Azure Container Apps with Azure Database for PostgreSQL. A starting point:
-// nobody has deployed it yet, see README.md.
+// Everything in Azure that the factory needs. The command `factory deploy` fills in the parameters.
+// The Foundry project is always new. The Foundry resource and the model can already exist.
 targetScope = 'resourceGroup'
 
-@description('Short name of the product. It becomes part of all resource names: lowercase letters, numbers and hyphens.')
-@minLength(2)
-@maxLength(20)
-param applicationName string
-
-@description('Short name of the environment. It becomes part of all resource names.')
-@maxLength(8)
-param environmentName string
-
+@description('Region of everything that is created.')
 param location string = resourceGroup().location
 
-@description('The image to run, with its digest: ghcr.io/owner/name@sha256:...')
-param image string
+@description('Name of the Foundry resource.')
+@minLength(2)
+@maxLength(64)
+param foundryName string
 
-@description('Opens the application to the internet. Keep this off until the sign-in for production is built.')
-param publicAccess bool = false
+@description('Resource group of the Foundry resource. It can be another one if the resource exists.')
+param foundryResourceGroup string = resourceGroup().name
 
-@description('How long a backup of the database is kept, in days.')
-@minValue(7)
-@maxValue(35)
-param backupRetentionDays int = 14
+@description('Region of the Foundry resource. The project has to be in the same one.')
+param foundryLocation string = location
 
-@description('Size of the database server.')
-param databaseSku { name: string, tier: 'Burstable' | 'GeneralPurpose' | 'MemoryOptimized' } = {
-  name: 'Standard_B1ms'
-  tier: 'Burstable'
-}
+@description('False uses the Foundry resource that exists and changes none of its settings.')
+param createFoundry bool
 
-var suffix = '${environmentName}-${uniqueString(resourceGroup().id)}'
-var tags = {
-  application: applicationName
-  environment: environmentName
-}
+@description('Name of the new Foundry project.')
+@minLength(2)
+@maxLength(64)
+param projectName string
 
-// The application uses this identity to sign in to the database. There is no password.
-resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
-  name: 'id-${applicationName}-${suffix}'
-  location: location
-  tags: tags
-}
+@description('Name of the model deployment that the agents use.')
+param modelDeploymentName string
 
-module network 'modules/network.bicep' = {
-  params: { location: location, applicationName: applicationName, suffix: suffix, tags: tags }
+@description('False uses a model deployment that exists.')
+param createModelDeployment bool
+
+@description('Only for a new model deployment.')
+param model { name: string, version: string, sku: string, capacity: int }
+
+@description('Creates a Key Vault for the fallback sign-in, see docs/SIGN-IN.md.')
+param createKeyVault bool = false
+
+var suffix = uniqueString(subscription().subscriptionId, resourceGroup().id, foundryName, projectName)
+var tags = { application: 'software-factory', project: projectName }
+
+module foundry 'modules/foundry.bicep' = if (createFoundry) {
+  scope: resourceGroup(foundryResourceGroup)
+  params: { name: foundryName, location: foundryLocation, tags: tags }
 }
 
 module monitoring 'modules/monitoring.bicep' = {
-  params: { location: location, applicationName: applicationName, suffix: suffix, tags: tags }
+  params: { suffix: suffix, location: location, tags: tags }
 }
 
-module database 'modules/database.bicep' = {
+module project 'modules/project.bicep' = {
+  scope: resourceGroup(foundryResourceGroup)
+  dependsOn: [foundry]
   params: {
-    location: location
-    applicationName: applicationName
-    suffix: suffix
+    foundryName: foundryName
+    location: foundryLocation
+    projectName: projectName
     tags: tags
-    subnetId: network.outputs.databaseSubnetId
-    privateDnsZoneId: network.outputs.databaseDnsZoneId
-    administratorName: identity.name
-    administratorObjectId: identity.properties.principalId
-    backupRetentionDays: backupRetentionDays
-    sku: databaseSku
-  }
-}
-
-module app 'modules/app.bicep' = {
-  params: {
-    location: location
-    applicationName: applicationName
-    suffix: suffix
-    tags: tags
-    image: image
-    publicAccess: publicAccess
-    subnetId: network.outputs.appSubnetId
-    logAnalyticsName: monitoring.outputs.logAnalyticsName
+    createModelDeployment: createModelDeployment
+    modelDeploymentName: modelDeploymentName
+    model: model
     applicationInsightsName: monitoring.outputs.applicationInsightsName
-    identityId: identity.id
-    identityClientId: identity.properties.clientId
-    databaseConnection: 'Host=${database.outputs.host};Database=${database.outputs.databaseName};Username=${identity.name};SSL Mode=VerifyFull'
+    applicationInsightsResourceGroup: resourceGroup().name
+    deployerId: deployer().objectId
   }
 }
 
-output address string = app.outputs.address
-output databaseServer string = database.outputs.serverName
+module registry 'modules/registry.bicep' = {
+  params: {
+    name: 'acr${suffix}'
+    location: location
+    tags: tags
+    projectPrincipalId: project.outputs.principalId
+  }
+}
+
+module keyVault 'modules/key-vault.bicep' = if (createKeyVault) {
+  params: { name: 'kv-${suffix}', location: location, tags: tags, deployerId: deployer().objectId }
+}
+
+output projectEndpoint string = project.outputs.endpoint
+output projectId string = project.outputs.id
+output registryName string = registry.outputs.name
+output registryServer string = registry.outputs.server
+output keyVaultUri string = createKeyVault ? keyVault!.outputs.uri : ''
+output keyVaultId string = createKeyVault ? keyVault!.outputs.id : ''

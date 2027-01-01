@@ -1,11 +1,15 @@
-# Only what src/Dockerfile copies
+# Only what the Dockerfile needs. Local answers in factory.local.json never leave this computer.
 *
-!brand/tokens.json
-!docs/releases
-!src/api
-!src/web
-**/node_modules
-**/dist
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!line.yml
+!agents
+!skills
+!src/Factory.Core
+!src/Factory.Host
+!template/factory/ownership.yml
+!template/factory/requirements.txt
+!template/factory/requirements-dev.txt
 **/bin
 **/obj
-**/TestResults

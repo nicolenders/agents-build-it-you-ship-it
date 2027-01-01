@@ -1,0 +1,15 @@
+# The order of the stations. A requirement can leave stations out with the field `stations`
+# in requirement.md, which a person approves with the merge. The project lead is not a station,
+# because a person asks for a status report.
+stations:
+  - requirements-engineer
+  - mockup-designer
+  - click-dummy-designer
+  - ux-ui-specialist
+  - software-architect
+  - backend-developer
+  - frontend-developer
+  - security-specialist
+  - accessibility-specialist
+  - devops-engineer
+  - documentation-writer
