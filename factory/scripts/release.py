@@ -73,7 +73,7 @@ def main(arguments: list[str]) -> int:
     for problem in found:
         print(f"PROBLEM {problem}")
     if not found:
-        print(f"OK {', '.join(wanted)}")
+        print(f"OK {', '.join(wanted) or 'no release notes yet'}")
     return 1 if found else 0
 
 

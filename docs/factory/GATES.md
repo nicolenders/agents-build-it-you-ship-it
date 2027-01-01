@@ -11,7 +11,7 @@ python factory/scripts/gates.py all
 | Check | Blocks when | Why | Show it failing |
 |---|---|---|---|
 | `build and test` | a test of the factory scripts, the API or the frontend fails, or the API does not match its contract | Broken code does not move on | Change an expected value in a test |
-| `user tests` | a scenario from `spec/` fails in the browser, or axe finds an accessibility problem that is not a [documented finding](../../factory/known-findings.yml) | The user test decides whether a feature works, not the code | Change the text "Result saved" in `en.json` |
+| `user tests` | a scenario from `spec/` fails in the browser, or axe finds an accessibility problem that is not a [documented finding](../../factory/known-findings.yml) | The user test decides whether a feature works, not the code | Change a text that a scenario expects |
 | `backup and rollback` | a backup cannot be restored, or the version on `main` does not run with the database of the new version | You find out now, not on the worst day | Rename a column in a new migration |
 | `infrastructure` | the Bicep files do not build or lint | Mistakes in infrastructure are expensive later | Add an unused parameter to `infra/main.bicep` |
 | `security` | a commit contains a secret, or a Python, npm or NuGet package has a known vulnerability | Both are cheap to find now and expensive later | Commit a made-up token in a local clone and run Gitleaks there. Do not push it. |
@@ -20,12 +20,18 @@ python factory/scripts/gates.py all
 | `gate / protected-tests` | an approved user test was changed by anybody but the requirements engineer, apart from removing `@pending` | An agent must not move the goal to reach it | Change a word in an `acceptance.feature` |
 | `gate / traceability` | code has no approved requirement, a criterion has no scenario, a criterion is marked as built but no test names it, or an ADR has no requirement | Every line should know why it exists | Remove `@pending` without adding a test |
 | `gate / spec-status` | `spec/STATUS.md` does not match the repository | Nobody sets a requirement to done by hand | Edit the file |
-| `gate / mockup` | a mockup contains colour | Early talks should be about the idea | Save a mockup with one violet pixel |
+| `gate / mockup` | a mockup contains colour | Early talks should be about the idea | Save a mockup with one coloured pixel |
 | `gate / languages` | translation keys differ between English and German | Both languages are equal | Delete one German key |
-| `gate / accessibility` | a pair of brand colours has too little contrast | A company colour can lock people out | Set `action.background` to `violet.500` |
+| `gate / accessibility` | a pair of brand colours has too little contrast | A company colour can lock people out | Set `action.background` to `primary.500` |
 | `gate / agent-files` | an agent, skill or example task is invalid: wrong name or heading, more than 30,000 characters, a tool that is not allowed, or an agent that another agent could start | Agent files fail silently, and no agent may start another one | Add the tool `agent` to an agent file |
 
 `build and test` also checks that the [release notes](../releases/README.md) say the same in both languages and name only requirements that are built.
+
+## Before there is a product
+
+All checks run from the first day, so you can require them at once. `user tests`, `backup and rollback` and parts of `build and test` and `security` need something to test. They skip these steps until the file exists that [`src/README.md`](../../src/README.md#what-the-checks-expect) names, and start on their own afterwards. Open a check to see which steps were skipped.
+
+`backup and rollback` compares all rows of the database and the health check. It saves and reads a value like a user only after you have filled in [`infra/tests/product.sh`](../../infra/tests/product.sh).
 
 ## The impact report
 

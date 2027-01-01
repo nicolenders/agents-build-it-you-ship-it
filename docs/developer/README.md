@@ -12,18 +12,18 @@ For people who change the product or the factory. Start with the [main README](.
 | Change the infrastructure or publish a version | [`infra/README.md`](../../infra/README.md), [releases](../releases/README.md) |
 | Read requirements from Jira or Azure DevOps | [Integrations](../integrations/README.md) |
 
-## The product in one picture
+## The proposed structure of the product
 
 ```mermaid
 flowchart LR
     W["Web application<br/>src/web<br/>React, TypeScript"] -- "/api, JSON" --> A["API<br/>src/api<br/>.NET, minimal APIs"]
-    A -- EF Core --> D[(PostgreSQL)]
+    A --> D[(PostgreSQL)]
     C["openapi.json<br/>the contract"] -. generates types .-> W
     A -. "a test compares" .-> C
     T["User tests<br/>src/e2e<br/>Playwright"] -- uses like a person --> W
 ```
 
-The API is divided by topic, not by technical layer: `Activities`, `KeyFigures`, `People` and `Access` ([ADR-001](../adr/001-architecture-style.md)). Each folder contains its endpoints, rules and database mapping. One container delivers the API and the web pages.
+Nothing of this is built yet. The checks expect these folders, and [`src/README.md`](../../src/README.md) says exactly what. The software architect asks about your situation and records the decision before anybody builds it.
 
 ## Follow a requirement through the code
 
@@ -39,7 +39,7 @@ You get the sentence in the requirement, the scenario, the tests and the code. I
 
 1. Check that the requirement is on `main` and ready, see the [definition of ready](../../AGENTS.md#definition-of-ready).
 2. Create a branch. Write the test first, and remove `@pending` from the scenario that you build.
-3. Change texts in `src/web/src/locales/en.json` and `de.json` together. A test compares the keys.
+3. Change texts in `src/web/src/locales/en.json` and `de.json` together. The gate `languages` compares the keys.
 4. Write a work record, for a person with `agent: human`. Copy the form from the skill [`work-record`](../../.github/skills/work-record/SKILL.md).
 5. Commit, then run the checks:
 
@@ -54,5 +54,5 @@ You get the sentence in the requirement, the scenario, the tests and the code. I
 
 - Errors leave the API as a code, such as `month.future`. The web application has the text in both languages.
 - Permissions belong into the API. Hiding a button is only convenience.
-- Colours come from [`brand/tokens.json`](../../brand/README.md). `npm run generate` writes them into the stylesheet, so never edit `_tokens.scss` by hand.
+- Colours come from [`brand/tokens.json`](../../brand/README.md). Generate the stylesheet from it, and never copy a value by hand.
 - A migration must let the version before keep running, otherwise `backup and rollback` fails. Remove a column one version after the code that uses it.

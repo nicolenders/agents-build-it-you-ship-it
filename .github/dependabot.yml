@@ -2,22 +2,23 @@
 # setting of the repository, see docs/factory/SETUP.md.
 version: 2
 updates:
-  - package-ecosystem: nuget
-    directory: /src/api
-    schedule: { interval: monthly }
-    groups: { api: { patterns: ["*"] } }
+  # Remove the "#" when the folder exists. For src/web, add /src/web to the next entry.
+  # - package-ecosystem: nuget
+  #   directory: /src/api
+  #   schedule: { interval: monthly }
+  #   groups: { api: { patterns: ["*"] } }
   - package-ecosystem: npm
-    directories: [/src/web, /src/e2e]
+    directories: [/src/e2e]
     schedule: { interval: monthly }
     groups: { frontend: { patterns: ["*"] } }
   - package-ecosystem: pip
     directory: /factory
     schedule: { interval: monthly }
     groups: { factory: { patterns: ["*"] } }
-  - package-ecosystem: docker
-    directory: /src
-    schedule: { interval: monthly }
-    groups: { images: { patterns: ["*"] } }
+  # - package-ecosystem: docker
+  #   directory: /src
+  #   schedule: { interval: monthly }
+  #   groups: { images: { patterns: ["*"] } }
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: monthly }

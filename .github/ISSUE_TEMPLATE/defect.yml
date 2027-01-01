@@ -33,4 +33,4 @@ body:
       required: true
   - type: markdown
     attributes:
-      value: Do not report security problems or personal data here. This repository is public.
+      value: Do not report security problems or personal data here. Many people can read an issue.

@@ -74,7 +74,7 @@ Examples: a new field affects backend, security, accessibility and documentation
 ## Evidence and content
 
 - Never invent test results, approvals, figures or agent runs. Write "not tested" or "no data".
-- Mark example artefacts from the setup with `origin: setup-example`.
+- Mark examples that are not real work of the project with `origin: setup-example`.
 - Use invented people and demo data only. No secrets, customer names or logos.
 - Show key figures per activity, never as a ranking of people.
 - Write code, comments, commits and technical documentation in English. Write the user guide, release notes and application text in English and German, with real umlauts.

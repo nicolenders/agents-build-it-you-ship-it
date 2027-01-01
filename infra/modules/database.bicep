@@ -1,4 +1,5 @@
 param location string
+param applicationName string
 param suffix string
 param tags object
 param subnetId string
@@ -11,7 +12,7 @@ param backupRetentionDays int
 param sku { name: string, tier: string }
 
 resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2026-10-01' = {
-  name: 'psql-tracker-${suffix}'
+  name: 'psql-${applicationName}-${suffix}'
   location: location
   tags: tags
   sku: sku
@@ -33,8 +34,8 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2026-10-01' = {
     }
   }
 
-  resource tracker 'databases' = {
-    name: 'tracker'
+  resource data 'databases' = {
+    name: 'app'
     // The server accepts one change at a time.
     dependsOn: [administrator]
   }
@@ -42,4 +43,4 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2026-10-01' = {
 
 output serverName string = server.name
 output host string = server.properties.fullyQualifiedDomainName
-output databaseName string = server::tracker.name
+output databaseName string = server::data.name

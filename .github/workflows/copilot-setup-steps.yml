@@ -30,6 +30,6 @@ jobs:
         run: python factory/scripts/gates.py --help
       - name: Install the packages of the product
         run: |
-          (cd src/api && dotnet restore Tracker.slnx --locked-mode)
-          npm ci --prefix src/web
           npm ci --prefix src/e2e
+          if [ -f src/web/package.json ]; then npm ci --prefix src/web; fi
+          if compgen -G "src/api/*.slnx" > /dev/null; then (cd src/api && dotnet restore ./*.slnx --locked-mode); fi

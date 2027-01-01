@@ -1,5 +1,0 @@
-# The assessment of the status report. Written during the setup as an example, not by the Project Lead agent.
-origin: setup-example
-light: yellow
-reason: The product runs locally and its user tests pass, but no agent run and no deployment has been tried yet.
-top_risks: [R-01, R-02, R-03]

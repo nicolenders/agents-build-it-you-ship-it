@@ -1,4 +1,5 @@
 param location string
+param applicationName string
 param suffix string
 param tags object
 param image string
@@ -21,7 +22,7 @@ resource insights 'Microsoft.Insights/components@2020-02-02' existing = {
 }
 
 resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
-  name: 'cae-tracker-${suffix}'
+  name: 'cae-${applicationName}-${suffix}'
   location: location
   tags: tags
   properties: {
@@ -41,7 +42,7 @@ resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
 }
 
 resource app 'Microsoft.App/containerApps@2026-07-01' = {
-  name: 'ca-tracker'
+  name: 'ca-${applicationName}'
   location: location
   tags: tags
   identity: {
@@ -67,7 +68,7 @@ resource app 'Microsoft.App/containerApps@2026-07-01' = {
             { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }
             // HTTPS ends before the container. Without this, the cookie would not be marked as secure.
             { name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED', value: 'true' }
-            { name: 'ConnectionStrings__Tracker', value: databaseConnection }
+            { name: 'ConnectionStrings__Database', value: databaseConnection }
             { name: 'Database__ManagedIdentityClientId', value: identityClientId }
             { name: 'Database__MigrateOnStart', value: 'true' }
           ]

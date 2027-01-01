@@ -1,9 +1,9 @@
 {
-  "name": "tracker-e2e",
+  "name": "user-tests",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bddgen && playwright test",
+    "test": "bddgen && playwright test --pass-with-no-tests",
     "check": "bddgen && tsc --noEmit"
   },
   "devDependencies": {

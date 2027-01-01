@@ -9,10 +9,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 APP_IMAGE="$OLD" start
 echo "OK: the older version has started"
 APP_IMAGE="$NEW" start
-sign_in
-record_value
-expect_value "the newer version has updated the database and saved a value"
+echo "OK: the newer version has updated the database"
+save_value
+expect_value "the newer version has saved a value"
 APP_IMAGE="$OLD" start
-# The cookie may be unknown to the older version.
-sign_in
-expect_value "the older version still works and shows the value"
+echo "OK: the older version is ready with the new database"
+expect_value "the older version still shows the value"

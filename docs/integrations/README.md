@@ -17,9 +17,9 @@ If a requirement lives in two places, somebody has to say which one counts. Ther
 | The ticket contains | A link to the requirement and the state | Everything |
 | A change starts | With a pull request | In the ticket, then an agent imports it with a pull request |
 | Approval | The merge | The merge. An import that nobody has merged does not count. |
-| Good for | Demos, small teams, strict traceability | Organisations where the business side works in the tool |
+| Good for | Small teams, strict traceability | Organisations where the business side works in the tool |
 
-**Use mode A for the demo.** There is one place to look at, and it works when the network does not.
+**Start with mode A.** There is one place to look at, and it works when the network does not.
 
 There is no silent synchronisation in two directions. It would change approved requirements without a person who decides.
 

@@ -1,10 +1,11 @@
 // A private network, so that the database has no address on the internet.
 param location string
+param applicationName string
 param suffix string
 param tags object
 
 resource network 'Microsoft.Network/virtualNetworks@2026-05-01' = {
-  name: 'vnet-tracker-${suffix}'
+  name: 'vnet-${applicationName}-${suffix}'
   location: location
   tags: tags
   properties: {
@@ -35,12 +36,12 @@ resource network 'Microsoft.Network/virtualNetworks@2026-05-01' = {
 }
 
 resource dnsZone 'Microsoft.Network/privateDnsZones@2024-06-01' = {
-  name: 'tracker-${suffix}.private.postgres.database.azure.com'
+  name: '${applicationName}-${suffix}.private.postgres.database.azure.com'
   location: 'global'
   tags: tags
 
   resource link 'virtualNetworkLinks' = {
-    name: 'tracker'
+    name: 'app'
     location: 'global'
     properties: {
       registrationEnabled: false

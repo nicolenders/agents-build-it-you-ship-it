@@ -1,14 +1,19 @@
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
 from contrast import DEFAULT_TOKENS, check, contrast, main
 
+# The examples have their own colours, so that a new brand does not break them.
+EXAMPLE = Path(__file__).parent / "tokens.json"
+BRAND = json.loads(DEFAULT_TOKENS.read_text(encoding="utf-8"))
+
 
 @pytest.fixture
 def tokens():
-    return json.loads(DEFAULT_TOKENS.read_text(encoding="utf-8"))
+    return json.loads(EXAMPLE.read_text(encoding="utf-8"))
 
 
 def test_known_wcag_values():
@@ -16,14 +21,14 @@ def test_known_wcag_values():
     assert contrast("#FFFFFF", "#FFFFFF") == pytest.approx(1)
 
 
-def test_all_brand_pairs_pass(tokens):
-    _, problems = check(tokens)
+def test_all_brand_pairs_pass():
+    _, problems = check(BRAND)
     assert problems == []
 
 
-def test_every_semantic_colour_is_part_of_a_pair(tokens):
-    used = {name for pair in tokens["pairs"] for name in pair.values() if isinstance(name, str)}
-    assert set(tokens["semantic"]) == used
+def test_every_semantic_colour_is_part_of_a_pair():
+    used = {name for pair in BRAND["pairs"] for name in pair.values() if isinstance(name, str)}
+    assert set(BRAND["semantic"]) == used
 
 
 def test_white_on_primary_violet_is_rejected(tokens):

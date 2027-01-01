@@ -20,4 +20,4 @@ body:
       label: What gets better when it exists?
   - type: markdown
     attributes:
-      value: This repository is public. Please do not enter personal or confidential data.
+      value: Please do not enter personal or confidential data. Many people can read an issue.

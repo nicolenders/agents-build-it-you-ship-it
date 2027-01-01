@@ -1,5 +1,7 @@
 # Builds and tests the code of a pull request. This workflow runs untrusted code, so it
 # has read access only and uses no secrets.
+#
+# Steps for a part of the product are skipped until this part exists, see src/README.md.
 name: CI
 
 on:
@@ -35,11 +37,13 @@ jobs:
         run: .venv/bin/python factory/scripts/release.py
       # .NET 10 and Node are part of the runner. global.json and package.json check the version.
       - name: Test the API against a real PostgreSQL
+        if: hashFiles('src/api/*.slnx') != ''
         working-directory: src/api
         run: |
-          dotnet restore Tracker.slnx --locked-mode
-          dotnet test --solution Tracker.slnx --no-restore
+          dotnet restore ./*.slnx --locked-mode
+          dotnet test --solution ./*.slnx --no-restore
       - name: Check, test and build the frontend
+        if: hashFiles('src/web/package.json') != ''
         working-directory: src/web
         run: |
           npm ci
@@ -56,6 +60,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Start the application the way the README says
+        if: hashFiles('src/Dockerfile') != ''
         run: docker compose up --build --wait
       - name: Run the scenarios and the accessibility checks in a browser
         working-directory: src/e2e
@@ -65,7 +70,7 @@ jobs:
           npm run check
           npm test
       - name: Show the log of the application
-        if: failure()
+        if: failure() && hashFiles('src/Dockerfile') != ''
         run: docker compose logs app
 
   operation:
@@ -77,18 +82,30 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Build this version and the one before
+      - name: Look for this version and the one before
+        id: product
+        run: |
+          has() { if git cat-file -e "$1:src/Dockerfile" 2>/dev/null; then echo true; else echo false; fi; }
+          echo "now=$(has HEAD)" | tee -a "$GITHUB_OUTPUT"
+          echo "before=$(has HEAD^1)" | tee -a "$GITHUB_OUTPUT"
+      - name: Build this version
+        if: steps.product.outputs.now == 'true'
+        run: docker build --quiet --file src/Dockerfile --tag product .
+      - name: Build the version before
+        if: steps.product.outputs.now == 'true' && steps.product.outputs.before == 'true'
         # A pull request is checked out as a merge, so the first parent is main. On main, it is the state before the merge.
         run: |
           git worktree add --detach "$RUNNER_TEMP/before" HEAD^1
-          docker build --quiet --file "$RUNNER_TEMP/before/src/Dockerfile" --tag tracker-before "$RUNNER_TEMP/before"
-          docker build --quiet --file src/Dockerfile --tag tracker-app .
+          docker build --quiet --file "$RUNNER_TEMP/before/src/Dockerfile" --tag product-before "$RUNNER_TEMP/before"
       - name: Restore a backup
+        if: steps.product.outputs.now == 'true'
         run: infra/tests/backup-restore.sh
       - name: Go back to the version before
-        run: infra/tests/rollback.sh tracker-before tracker-app
+        if: steps.product.outputs.now == 'true' && steps.product.outputs.before == 'true'
+        run: infra/tests/rollback.sh product-before product
       - name: Write the software bill of materials
-        run: infra/scripts/sbom.sh tracker-app "$RUNNER_TEMP"
+        if: steps.product.outputs.now == 'true'
+        run: infra/scripts/sbom.sh product "$RUNNER_TEMP"
 
   security:
     name: security
@@ -112,9 +129,12 @@ jobs:
           .venv/bin/pip-audit --disable-pip -r factory/requirements-dev.txt
       - name: Look for vulnerable npm packages
         run: |
-          npm audit --prefix src/web
           npm audit --prefix src/e2e
+          if [ -f src/web/package.json ]; then npm audit --prefix src/web; fi
       - name: Look for vulnerable NuGet packages
+        if: hashFiles('src/api/*.slnx') != ''
         working-directory: src/api
-        # Directory.Build.props turns a known vulnerability into an error.
-        run: dotnet restore Tracker.slnx --locked-mode --force
+        # A known vulnerability is an error, also in a package that another package needs.
+        run: >-
+          dotnet restore ./*.slnx --locked-mode --force -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=moderate
+          "-p:WarningsAsErrors=NU1902%3BNU1903%3BNU1904"

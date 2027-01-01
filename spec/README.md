@@ -6,7 +6,7 @@
 
 - Requirements are numbered `REQ-001`, `REQ-002` and so on. A number is never used twice.
 - Acceptance criteria carry the requirement number: `REQ-007-AC1`.
-- Each requirement has its own folder: `requirements/REQ-007-record-kpi-result/`.
+- Each requirement has its own folder: `requirements/REQ-007-record-kpi-result/`. The numbers and names here are examples.
 
 ## Files of a requirement
 

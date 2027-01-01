@@ -1,12 +1,12 @@
 # Release notes
 
-One file per version and language: `<version>.en.md` and `<version>.de.md`. The page "What's new" of the application shows the same files, so there is only one text.
+One file per version and language: `<version>.en.md` and `<version>.de.md`. There is no version yet. If the application has a page with its news, it should show the same files, so that there is only one text.
 
 ## Rules
 
 - Write what changes for the user, not what changed in the code.
 - End each entry with the requirement: `(REQ-007)`. Both languages name the same requirements in the same order.
-- Use only headings, paragraphs and lists with `- `. The application shows nothing else.
+- Use only headings, paragraphs and lists with `- `. This way, an application can show them without a Markdown library.
 - Add the version to [`CHANGELOG.md`](../../CHANGELOG.md).
 
 Check a version before you merge it:

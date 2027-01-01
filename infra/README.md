@@ -1,6 +1,6 @@
 # Infrastructure
 
-Bicep files for Microsoft Azure. **Nobody has deployed them yet.** They build and lint without warnings, and that is all that has been checked. No workflow deploys anything: a person starts every deployment.
+Bicep files for Microsoft Azure, as a starting point. **Nobody has deployed them yet**, and your software architect may decide for something else. They build and lint without warnings, and that is all that has been checked. No workflow deploys anything: a person starts every deployment.
 
 ```mermaid
 flowchart LR
@@ -23,13 +23,13 @@ flowchart LR
 | [`main.bicepparam`](main.bicepparam) | Example values. Copy it for each environment. |
 | [`modules/`](modules) | Network, monitoring, database and application |
 | [`scripts/sbom.sh`](scripts/sbom.sh) | Writes the software bill of materials |
-| [`tests/`](tests) | Validation, backup and rollback. All of them run in CI. |
+| [`tests/`](tests) | Validation, backup and rollback. All of them run in CI, the last two as soon as there is a product. |
 
-[ADR-005](../docs/adr/005-hosting.md) explains why it looks like this.
+They expect an application that follows [`src/README.md`](../src/README.md#what-the-application-has-to-do). Let the agent `software-architect` check the choice against [`constraints.md`](../spec/constraints.md) and record it as an ADR before anybody deploys.
 
 ## Before you deploy
 
-- **There is no sign-in for production yet.** The application starts, but nobody can sign in, because the demo sign-in does not run there. `publicAccess` is off for this reason. Build the sign-in from [ADR-003](../docs/adr/003-sign-in.md) first.
+- **Decide how people sign in.** `publicAccess` is off until you have built and tested it.
 - **The image has to exist.** The [release workflow](../docs/releases/README.md#publish) creates it. The package has to be public, or the Container App needs access to the registry.
 - **It costs money.** At least one container and the database run all the time. Use the [pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 - You need the Azure CLI with Bicep, and the right to create resources in the resource group.
@@ -39,9 +39,9 @@ flowchart LR
 ```bash
 infra/tests/validate.sh
 
-az group create --name rg-tracker-demo --location germanywestcentral
-az deployment group what-if --resource-group rg-tracker-demo --parameters infra/main.bicepparam
-az deployment group create  --resource-group rg-tracker-demo --parameters infra/main.bicepparam
+az group create --name rg-product-test --location YOUR_REGION
+az deployment group what-if --resource-group rg-product-test --parameters infra/main.bicepparam
+az deployment group create  --resource-group rg-product-test --parameters infra/main.bicepparam
 ```
 
 Read the output of `what-if` before you go on. It shows what would be created, changed or deleted.
@@ -53,10 +53,10 @@ To deploy from a pipeline later, use OIDC federation (workload identity federati
 Deploy the older image again. Its digest is at the end of its release notes on GitHub.
 
 ```bash
-az containerapp update --name ca-tracker --resource-group rg-tracker-demo --image ghcr.io/OWNER/NAME@sha256:...
+az containerapp update --name ca-SHORT_NAME --resource-group rg-product-test --image ghcr.io/OWNER/NAME@sha256:...
 ```
 
-The database stays as it is. [`tests/rollback.sh`](tests/rollback.sh) proves in every pull request that the version before runs with the new database. The test fails if a change removes something that the older version still needs. Each migration also has a way back, and a test runs it, but that way loses the data in the removed columns.
+The database stays as it is. [`tests/rollback.sh`](tests/rollback.sh) starts the version before with the new database in every pull request. It sees only what the health check and [`tests/product.sh`](tests/product.sh) look at, so fill in that file.
 
 On your own computer, the same works with `APP_IMAGE`:
 
@@ -69,7 +69,7 @@ APP_IMAGE=ghcr.io/OWNER/NAME:0.1.0 docker compose up --no-build --wait
 **In Azure**, the database service makes backups on its own and keeps them for `backupRetentionDays`, 14 by default. A restore creates a new server with the state of a chosen time:
 
 ```bash
-az postgres flexible-server restore --resource-group rg-tracker-demo \
+az postgres flexible-server restore --resource-group rg-product-test \
   --name NEW_SERVER --source-server OLD_SERVER --restore-time "2027-01-31T13:10:00Z"
 ```
 
@@ -78,10 +78,10 @@ Then change the connection of the application to the new server. Not tested, inc
 **On your own computer:**
 
 ```bash
-docker compose exec -T database pg_dump --username tracker --format custom > tracker.backup
+docker compose exec -T database pg_dump --username app --format custom > product.backup
 docker compose stop app
-docker compose exec -T database pg_restore --username tracker --dbname tracker --clean --if-exists < tracker.backup
+docker compose exec -T database pg_restore --username app --dbname app --clean --if-exists < product.backup
 docker compose start app
 ```
 
-[`tests/backup-restore.sh`](tests/backup-restore.sh) saves a value, makes a backup, deletes the database, restores it and looks for the value.
+[`tests/backup-restore.sh`](tests/backup-restore.sh) makes a backup, deletes the database, restores it and compares all rows.

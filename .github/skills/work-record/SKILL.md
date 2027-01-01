@@ -32,6 +32,6 @@ next_step:
 
 - If `impact` is empty, `no_impact_reason` is required.
 - `usage` (duration, model, tokens) is optional. Fill it only with values that your tool reports. Never estimate.
-- Use `origin: setup-example` only for examples that were created while the repository was set up.
+- Use `origin: setup-example` only for examples that no agent and no person of the project made as real work.
 
 Put the impact and the next step into the pull request text as well.

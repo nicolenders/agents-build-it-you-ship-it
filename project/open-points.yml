@@ -1,17 +1,12 @@
 # Questions and tasks that are not finished. Set "done" to the date when they are.
-origin: setup-example
+# These are the steps of every new project, see docs/factory/START.md. Add your own.
 open_points:
   - id: O-01
-    title: How long may names of people be kept?
-    owner: data protection officer
+    title: Answer the questions in spec/constraints.md
+    owner: maintainer
   - id: O-02
-    title: Does the works council have to be involved?
+    title: Replace the placeholder brand
     owner: maintainer
   - id: O-03
     title: Test the twelve agents with their example tasks
     owner: maintainer
-    due: '2027-01-22'
-  - id: O-04
-    title: Publish version 0.1.0
-    owner: maintainer
-    due: '2027-01-15'

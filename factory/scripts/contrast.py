@@ -27,7 +27,7 @@ def contrast(first: str, second: str) -> float:
 
 
 def resolve(tokens: dict, name: str) -> str:
-    """Turn a semantic name or a palette name such as 'violet.600' into a hex value."""
+    """Turn a semantic name or a palette name such as 'primary.600' into a hex value."""
     palette_name = tokens["semantic"].get(name, name)
     family, step = palette_name.split(".")
     return tokens["color"][family][step]

@@ -368,7 +368,7 @@ def brand_colours(tokens: dict) -> str:
     def kebab(name: str) -> str:
         return "".join(f"-{c.lower()}" if c.isupper() else c for c in name).replace(".", "-")
 
-    found = {kebab(name): resolve(tokens, name) for name in tokens["semantic"]} | {"motif": tokens["color"]["violet"]["300"]}
+    found = {kebab(name): resolve(tokens, name) for name in tokens["semantic"]} | {"motif": tokens["color"]["primary"]["300"]}
     return " ".join(f"--{name}: {value};" for name, value in found.items())
 
 

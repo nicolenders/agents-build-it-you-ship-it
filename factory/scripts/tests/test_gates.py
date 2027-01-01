@@ -2,6 +2,7 @@
 
 import io
 import json
+from pathlib import Path
 
 import png
 import pytest
@@ -45,7 +46,7 @@ date: 2027-01-10
 requirements: [REQ-007]
 ---
 """
-TOKENS = gates.contrast.DEFAULT_TOKENS.read_text(encoding="utf-8")
+TOKENS = (Path(__file__).parent / "tokens.json").read_text(encoding="utf-8")
 BASE = {
     f"{REQ}/requirement.md": REQUIREMENT,
     f"{REQ}/acceptance.feature": FEATURE,

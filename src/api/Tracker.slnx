@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="Tracker.Api/Tracker.Api.csproj" />
-  <Project Path="Tracker.Api.Tests/Tracker.Api.Tests.csproj" />
-</Solution>

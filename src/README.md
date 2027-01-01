@@ -1,72 +1,54 @@
-# Product: AI Transformation Tracker
+# Product
 
-| Folder | Content | Stack |
+There is no product yet, only the harness for its user tests in `e2e/`. The agents create the rest, one requirement at a time.
+
+| Folder | Content | Proposed stack | Who |
+|---|---|---|---|
+| `web/` | Frontend | React, TypeScript, Vite, Sass | `frontend-developer` |
+| `api/` | Backend | C# on .NET 10 (LTS), ASP.NET Core minimal APIs, PostgreSQL 18 | `backend-developer` |
+| [`e2e/`](e2e) | Runs the scenarios in `spec/` and the accessibility checks in a browser | Playwright, playwright-bdd, axe-core | `frontend-developer` |
+| `Dockerfile` | One image with the API and the built frontend | | `devops-engineer` |
+
+The `main` branch of [the repository this template comes from](https://github.com/nicolenders/agents-build-it-you-ship-it/tree/main/src) contains a finished product with this structure. Look there if you need an example.
+
+## What the checks expect
+
+A check skips its step until the file in the second column exists.
+
+| Part | Starts with the file | Has to work |
 |---|---|---|
-| `web/` | Frontend | React 19, TypeScript 6, Vite 8, Sass |
-| `api/` | Backend | C# on .NET 10 (LTS), ASP.NET Core minimal APIs, EF Core 10 with PostgreSQL 18 |
-| `e2e/` | Runs the scenarios in `spec/` and the accessibility checks in a browser | Playwright, playwright-bdd, axe-core |
-| `Dockerfile` | One image with the API and the built frontend | |
+| API | `src/api/<name>.slnx` | `dotnet restore --locked-mode` with lock files in the repository, and `dotnet test --solution`. For .NET 10, this needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `src/api/global.json`. |
+| Frontend | `src/web/package.json` | `npm ci`, `npm run build`, `npm run lint` and `npm test` |
+| Languages | `src/web/src/locales/en.json` and `de.json` | The same keys in both files |
+| Application | `src/Dockerfile` | `docker compose up --build --wait` with the [`compose.yaml`](../compose.yaml) in the root |
 
-## Start it
+## What the application has to do
 
-You need Docker with Compose. In the root of the repository:
+`compose.yaml` and the files in [`infra/`](../infra/README.md) rely on this:
 
-```bash
-docker compose up --build --wait
-```
+| Agreement | Meaning |
+|---|---|
+| Port 8080 | The container delivers the API and the web pages there |
+| `/health/live` | The process runs |
+| `/health/ready` | The database answers |
+| `ConnectionStrings__Database` | Connection to PostgreSQL. In Azure, it contains no password. |
+| `Database__MigrateOnStart` | `true` updates the database at the start |
+| `Database__ManagedIdentityClientId` | Only in Azure: the identity that signs in to the database |
+| Read-only file system | Only `/tmp` can be written |
 
-Open <http://localhost:8080> and choose a person. `PORT=9000` in front of the command uses another port. `docker compose down` stops everything, and `docker compose down --volumes` also deletes the data.
+## User tests
 
-Every scenario resets the demo data. To do it by hand:
-
-```bash
-curl -X POST -H "X-Demo-Reset: yes" http://localhost:8080/api/demo/reset
-```
-
-## Develop
-
-You need the .NET SDK 10 and Node 22.12 or newer. The first command starts only the database, and makes it reachable from your computer:
+The harness works without a product: it checks every click dummy for accessibility.
 
 ```bash
-docker run --rm -d --name tracker-dev -p 127.0.0.1:5432:5432 -e POSTGRES_USER=tracker -e POSTGRES_PASSWORD=local-demo-only postgres:18-alpine
-dotnet run --project src/api/Tracker.Api      # http://localhost:5080
-cd src/web && npm ci && npm run dev           # http://localhost:5173
+cd src/e2e
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-Run the `dotnet` command from `src/api` if your default SDK is another version, because `global.json` is there.
+It runs every scenario in `spec/requirements/` that does not carry the tag `@pending`, against <http://localhost:8080> or the address in `APP_URL`. Write the steps in `e2e/steps/`, and add each new page to the list `PAGES` in [`e2e/checks/accessibility.spec.ts`](e2e/checks/accessibility.spec.ts).
 
-## Test
+## Another stack
 
-| What | Command | Needs |
-|---|---|---|
-| API, against a real PostgreSQL | `dotnet test --solution Tracker.slnx` in `src/api` | Docker |
-| Frontend | `npm run generate`, `npm run lint` and `npm test` in `src/web` | |
-| User tests and accessibility | `npm ci`, `npx playwright install chromium` and `npm test` in `src/e2e` | The application started with Docker Compose |
-
-## The contract between API and frontend
-
-[`api/openapi.json`](api/openapi.json) is the contract. A test fails when the API no longer matches it. The frontend generates its types from it, so a field that disappears breaks the build of the frontend. After a change of the API:
-
-```bash
-cd src/api && UPDATE_CONTRACT=1 dotnet test --solution Tracker.slnx
-cd ../web && npm run build
-```
-
-## Change the database
-
-```bash
-cd src/api && dotnet tool restore
-dotnet ef migrations add NameOfTheChange --project Tracker.Api --output-dir Data/Migrations
-```
-
-## Settings
-
-| Setting | Meaning | Default |
-|---|---|---|
-| `ConnectionStrings__Tracker` | Connection to PostgreSQL | none |
-| `DemoSignIn__Enabled` | Sign-in without a password. The start fails outside of `Development` and `Demo`. | `false` |
-| `Database__MigrateOnStart` | Updates the database at the start | `false` |
-| `TimeZone` | Decides which month it is | `Europe/Berlin` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Sends logs, and traces of requests and database calls | none, nothing is sent |
-
-`/health/live` says that the process runs, `/health/ready` that the database answers. Outside of `Development`, logs are written as JSON.
+See [START.md](../docs/factory/START.md#use-another-stack).

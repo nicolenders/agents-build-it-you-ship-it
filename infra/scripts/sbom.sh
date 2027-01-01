@@ -13,5 +13,9 @@ docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock "$SYFT" \
 docker run --rm --network none --volume "$PWD/src:/source:ro" "$SYFT" \
   dir:/source --quiet --output spdx-json \
   --exclude './**/node_modules' --exclude './**/bin' --exclude './**/obj' > "$OUTPUT/sbom-source.spdx.json"
-grep --quiet --fixed-strings '"name":"Npgsql"' "$OUTPUT/sbom-image.spdx.json"
-grep --quiet --fixed-strings '"name":"react"' "$OUTPUT/sbom-source.spdx.json"
+# An empty list would look like a good one.
+for file in sbom-image sbom-source; do
+  count="$(jq '.packages | length' "$OUTPUT/$file.spdx.json")"
+  echo "$file: $count packages"
+  [ "$count" -gt 1 ] || { echo "FAILED: $file names no packages"; exit 1; }
+done

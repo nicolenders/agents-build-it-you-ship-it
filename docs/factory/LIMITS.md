@@ -12,6 +12,8 @@ An honest list. These rules are requests, or only partly gates.
 | Handovers | The Copilot cloud agent ignores `handoffs`. In VS Code, a handover choice does not know whether the pull request is merged, so the next agent is told to check that first. |
 | `agent: human` | An agent that claims to be a person escapes the ownership gate. All other gates still apply. |
 | Workflow files | The scripts and the policy of the gates come from `main`, but the workflow files come from the pull request itself. A pull request that changes `.github/workflows/` can therefore switch a gate off and still look green. The ownership gate allows this folder only for `devops-engineer` and people. No second person has to approve, so read every change under `.github/` before you merge. |
+| Steps without a product | A check skips a step when the file it needs does not exist. If somebody deletes or renames `src/Dockerfile`, `src/web/package.json` or the solution in `src/api/`, the check stays green and tests less. Look at deleted files in a pull request. |
+| Backup and rollback | Until `infra/tests/product.sh` is filled in, no value is saved and read like a user does. The log says "NOT TESTED". |
 | Names of checks | A new workflow in a pull request could report a check with the name of a gate. The ruleset cannot tell the two apart. Be suspicious of a new workflow you did not ask for. |
 | Traceability | The gate sees that a test names a criterion. It cannot see whether the test proves it. |
 | Browsers | The user tests run in Chromium only. Nobody has tested Firefox, Safari or a screen reader. |

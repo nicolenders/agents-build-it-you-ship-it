@@ -39,9 +39,9 @@ def test_report_names_proposals_that_the_record_forgot():
 
 
 def test_report_shows_untrusted_text_as_plain_text():
-    rec = record(no_impact_reason="@nicolenders <img src=x> [click](https://example.invalid)")
+    rec = record(no_impact_reason="@somebody <img src=x> [click](https://example.invalid)")
     text = pr_report.render(context(rec=rec), 0, None)
-    assert "@nicolenders" not in text and "<img" not in text and "](" not in text
+    assert "@somebody" not in text and "<img" not in text and "](" not in text
 
 
 def test_work_limit_warns():

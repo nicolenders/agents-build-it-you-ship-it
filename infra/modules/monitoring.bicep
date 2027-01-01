@@ -1,9 +1,10 @@
 param location string
+param applicationName string
 param suffix string
 param tags object
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2026-03-01' = {
-  name: 'log-tracker-${suffix}'
+  name: 'log-${applicationName}-${suffix}'
   location: location
   tags: tags
   properties: {
@@ -13,7 +14,7 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2026-03-01' = {
 }
 
 resource insights 'Microsoft.Insights/components@2020-02-02' = {
-  name: 'appi-tracker-${suffix}'
+  name: 'appi-${applicationName}-${suffix}'
   location: location
   tags: tags
   kind: 'web'

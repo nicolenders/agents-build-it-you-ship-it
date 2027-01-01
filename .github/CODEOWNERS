@@ -1,9 +1,9 @@
 # Who is responsible for the rules of the factory. GitHub asks this person for a review.
 # The review is not required while one person works alone. With a second reviewer, add
 # that person to every line and see docs/factory/SETUP.md.
-/.github/       @nicolenders
-/factory/       @nicolenders
-/brand/         @nicolenders
-/AGENTS.md      @nicolenders
-/docs/adr/      @nicolenders
-/spec/          @nicolenders
+/.github/       @OWNER
+/factory/       @OWNER
+/brand/         @OWNER
+/AGENTS.md      @OWNER
+/docs/adr/      @OWNER
+/spec/          @OWNER
