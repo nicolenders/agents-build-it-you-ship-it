@@ -1,0 +1,13 @@
+# Decisions that only a person can make. Set "done" to the date when they are made.
+origin: setup-example
+decisions:
+  - id: D-01
+    title: Turn on the ruleset for main?
+    owner: maintainer
+    due: '2027-01-15'
+  - id: D-02
+    title: Which Azure region and budget?
+    owner: maintainer
+  - id: D-03
+    title: Do management figures need a history of corrections?
+    owner: maintainer

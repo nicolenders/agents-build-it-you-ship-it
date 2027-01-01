@@ -21,6 +21,8 @@ An honest list. These rules are requests, or only partly gates.
 | Accessibility | Automated checks find only a part of all problems. They do not prove conformity with WCAG 2.2. |
 | Local agents | An agent in an editor works with the rights of the signed-in person. The limits of the Copilot cloud agent do not apply there. Only the ruleset protects `main`. |
 | Tools | An agent with write access to another system, such as a ticket system, can change it without a pull request. |
+| Status report | The numbers come from a script. The traffic light is a judgement, and no check proves it. The numbers are also only as good as the files in `project/`. |
+| Requirements from a ticket | `ticket_check.py` is no gate, because GitHub cannot see the tickets. A person has to run it. |
 | Work limit | More than three open agent pull requests or more than 400 changed lines cause a warning, not a block. |
 
 ## Why not pull_request_target?

@@ -23,6 +23,8 @@ def test_all_agents_skills_and_tasks_are_valid(files):
 @pytest.mark.parametrize("path, old, new, message", [
     (AGENT, "- execute\n", "- execute\n- agent\n", "['agent'] are not allowed"),
     (AGENT, "- execute\n", "- '*'\n", "['*'] are not allowed"),
+    (AGENT, "- execute\n", "- jira/editJiraIssue\n", "['jira/editJiraIssue'] are not allowed"),
+    (AGENT, "- execute\n", "- azure-devops/*\n", "['azure-devops/*'] are not allowed"),
     (AGENT, "disable-model-invocation: true", "disable-model-invocation: false", "no agent can start this one"),
     (AGENT, "name: backend-developer", "name: backend", "'name' has to be"),
     (AGENT, "agent: security-specialist", "agent: nobody", "unknown agent 'nobody'"),
@@ -38,6 +40,11 @@ def test_broken_files_are_found(files, path, old, new, message):
     assert old in files[path]
     broken = files | {path: files[path].replace(old, new)}
     assert message in " ".join(agent_files.check(MemoryTree(broken)))
+
+
+def test_reading_tickets_is_allowed(files):
+    changed = files | {AGENT: files[AGENT].replace("- execute\n", "- execute\n- jira/getJiraIssue\n- azure-devops/wit_work_item\n")}
+    assert agent_files.check(MemoryTree(changed)) == []
 
 
 def test_missing_and_extra_agents_are_found(files):

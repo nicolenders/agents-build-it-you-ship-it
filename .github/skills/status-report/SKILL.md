@@ -7,10 +7,20 @@ description: Collect project data from the repository and assess it for a status
 
 The numbers come from a script. You write only the assessment.
 
-1. Collect the data with the report script that `factory/README.md` lists. If it is not listed there, stop and say that it does not exist yet. Do not collect numbers by hand.
-2. Compare with the newest folder in `reports/status/`, if there is one.
-3. Write the assessment: the overall traffic light with one sentence of reason, the top three risks, the next milestone and the decisions needed.
-4. Save the report in `reports/status/<YYYY-MM-DD>/`.
+1. Ask the person what has changed in `project/*.yml`, and update these files. Keep finished entries and give them a `done` date.
+2. Collect the data: `python factory/scripts/report_data.py <YYYY-MM-DD>`. Do not collect numbers by hand. The script finds the last report and compares.
+3. Write `reports/status/<YYYY-MM-DD>/assessment.yml`:
+
+   ```yaml
+   light: yellow            # green, yellow or red
+   reason: One sentence with at most 160 characters.
+   top_risks: [R-01, R-04]  # at most three open risks from project/risks.yml
+   ```
+
+4. Build the pages: `python factory/scripts/report.py <YYYY-MM-DD>`. Add `--language de` for German.
+5. Export and check them: `node factory/scripts/export_report.mjs reports/status/<YYYY-MM-DD>/index.html`. If a page reports content that does not fit, shorten the text. Look at every image.
+
+The next milestone and the decisions come from the files in `project/`.
 
 Rules:
 
