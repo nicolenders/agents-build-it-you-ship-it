@@ -1,0 +1,103 @@
+# Publishes a version. Only a person starts it: Actions > Release > Run workflow.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without v, such as 0.1.0. Its release notes have to be on main.
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Inputs reach the scripts only as environment variables, never as part of a command.
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    name: check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start the release from main. What is not on main is not approved."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
+          persist-credentials: false
+      - name: Check version, release notes and changelog
+        run: |
+          pipx install "uv==0.14.0"
+          uv venv --python 3.13
+          uv pip install --require-hashes -r factory/requirements.txt
+          .venv/bin/python factory/scripts/release.py "$VERSION"
+      - name: Check that CI has passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in "build and test" "user tests" "security" "backup and rollback" "infrastructure"; do
+            result="$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              -f check_name="$name" -f filter=latest --jq '.check_runs[0].conclusion // "missing"')"
+            echo "$name: $result"
+            [ "$result" = success ] || { echo "::error::$name has not passed on main."; exit 1; }
+          done
+
+  publish:
+    name: publish
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # creates the tag and the release
+      packages: write # pushes the container image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and push the container image
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --file src/Dockerfile --tag "$image:$VERSION" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" .
+          docker push "$image:$VERSION"
+          echo "IMAGE=$(docker image inspect "$image:$VERSION" --format '{{index .RepoDigests 0}}')" >> "$GITHUB_ENV"
+          docker logout ghcr.io
+      - name: Write the software bill of materials
+        run: infra/scripts/sbom.sh "$IMAGE" "$RUNNER_TEMP"
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            tail -n +3 "docs/releases/$VERSION.en.md"
+            printf '\n---\n\n# Deutsch\n\n'
+            tail -n +3 "docs/releases/$VERSION.de.md"
+            # shellcheck disable=SC2016
+            printf '\n---\n\nContainer image: `%s`\n' "$IMAGE"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Version $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP/sbom-image.spdx.json" "$RUNNER_TEMP/sbom-source.spdx.json"
+          {
+            echo "Version $VERSION is published: \`$IMAGE\`"
+            echo
+            # shellcheck disable=SC2016
+            echo 'Next: run `python factory/scripts/status.py` in the next pull request, so that STATUS.md shows the release.'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -20,7 +20,7 @@ services:
     build:
       context: .
       dockerfile: src/Dockerfile
-    image: tracker-app
+    image: ${APP_IMAGE:-tracker-app}
     depends_on:
       database:
         condition: service_healthy

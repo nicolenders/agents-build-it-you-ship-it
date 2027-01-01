@@ -30,7 +30,7 @@ The script shows the ruleset and asks before it creates it. It uses [`ruleset.js
 | Setting | Value |
 |---|---|
 | Pull request required | yes, without a required approval |
-| Required checks | `build and test`, `user tests`, `security` and the nine `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
+| Required checks | `build and test`, `user tests`, `backup and rollback`, `infrastructure`, `security` and the nine `gate / ...` checks, accepted only from GitHub Actions (app 15368) |
 | Branch up to date with `main` | required |
 | Open review threads | have to be resolved |
 | Force push and deletion | blocked |
@@ -48,6 +48,22 @@ GitHub does not let people approve their own pull request, nor one that they ask
 2. Add it to every line in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).
 3. Create the ruleset with `factory/setup/create-ruleset.sh OWNER/REPO --second-reviewer`. It requires one approval, a code owner review and an approval after the last push.
 
-## 4. Prove it
+## 4. Turn on the security features
+
+Open **Settings > Advanced Security**. Private repositories need a GitHub Team or Enterprise plan and a paid product for some of them ([source](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security)).
+
+| Feature | Recommendation | What a private repository needs |
+|---|---|---|
+| Dependabot alerts and security updates | on | nothing extra |
+| Secret scanning and push protection | on | GitHub Secret Protection |
+| Code scanning with CodeQL | optional, not part of this factory | GitHub Code Security |
+
+[`dependabot.yml`](../../.github/dependabot.yml) also proposes new versions once a month. These pull requests come without a work record, so the gate `work-record` stays red. Add a record with `agent: human` and `requirement: null` to the branch, then merge. Delete the file if you do not want these updates.
+
+## 5. Publish a version
+
+[`docs/releases/README.md`](../releases/README.md#publish) describes the steps. After the first release, open the package on your profile page, and check under **Package settings** that it is public if others should be able to use the image.
+
+## 6. Prove it
 
 Open a pull request that breaks a rule, for example one of those in [GATES.md](GATES.md), and check that the merge button is blocked.

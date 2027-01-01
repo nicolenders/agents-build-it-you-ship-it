@@ -54,7 +54,7 @@ public sealed class TrackerApp : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
 
-    private sealed class FixedTime : TimeProvider
+    internal sealed class FixedTime : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => Now;
     }

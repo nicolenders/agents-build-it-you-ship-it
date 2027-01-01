@@ -31,6 +31,8 @@ jobs:
           uv pip install --require-hashes -r factory/requirements-dev.txt
       - name: Test the factory scripts
         run: .venv/bin/python -m pytest -c factory/pytest.ini
+      - name: Check all release notes
+        run: .venv/bin/python factory/scripts/release.py
       # .NET 10 and Node are part of the runner. global.json and package.json check the version.
       - name: Test the API against a real PostgreSQL
         working-directory: src/api
@@ -65,6 +67,28 @@ jobs:
       - name: Show the log of the application
         if: failure()
         run: docker compose logs app
+
+  operation:
+    name: backup and rollback
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Build this version and the one before
+        # A pull request is checked out as a merge, so the first parent is main. On main, it is the state before the merge.
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before" HEAD^1
+          docker build --quiet --file "$RUNNER_TEMP/before/src/Dockerfile" --tag tracker-before "$RUNNER_TEMP/before"
+          docker build --quiet --file src/Dockerfile --tag tracker-app .
+      - name: Restore a backup
+        run: infra/tests/backup-restore.sh
+      - name: Go back to the version before
+        run: infra/tests/rollback.sh tracker-before tracker-app
+      - name: Write the software bill of materials
+        run: infra/scripts/sbom.sh tracker-app "$RUNNER_TEMP"
 
   security:
     name: security

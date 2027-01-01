@@ -6,6 +6,7 @@ COPY src/web/package.json src/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY brand/tokens.json /repo/brand/
 COPY src/api/openapi.json /repo/src/api/
+COPY docs/releases /repo/docs/releases
 COPY src/web ./
 RUN npm run build
 
